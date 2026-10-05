@@ -13,3 +13,11 @@
 
 Use the Space-Track satellite catalog. Review object identifiers, launch and decay dates,
 originating entities, orbital parameters, and radar cross-section size before selecting views.
+
+## Wireframe
+
+- Home introduces the project and links to the main views.
+- Orbit Map puts a globe between its controls and the debris inspector.
+- Data Analysis reserves space for charts and results.
+- Ethics and Docs holds background and source notes.
+- Use Three.js for the globe and Tailwind for the wireframe layout.
