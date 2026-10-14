@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Space Debris Tracker Wireframe</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Custom Styles -->
+</head>
+<body class="min-h-screen bg-white text-black p-4 md:p-8 flex flex-col justify-between">
+
+  <!-- OUTER WIREFRAME CONTAINER FRAME -->
+  <div class="max-w-7xl mx-auto w-full border-2 border-black p-4 md:p-6 card-wf flex-1 flex flex-col justify-between">
+
+    <!-- GLOBAL NAVBAR -->
+    <header class="border-2 border-black p-3 mb-6 bg-white">
+      <nav class="flex flex-col sm:flex-row justify-between items-center gap-4">
+        <div class="font-bold text-lg uppercase tracking-wider flex items-center gap-2">
+          SPACE DEBRIS TRACKER
+        </div>
+        <div class="flex flex-wrap gap-2 text-sm font-semibold">
+          <button id="nav-home" class="btn-wf btn-wf-active">HOME</button>
+          <button id="nav-orbit" class="btn-wf">ORBIT MAP</button>
+          <button id="nav-data" class="btn-wf">DATA ANALYSIS</button>
+          <button id="nav-ethics" class="btn-wf">ETHICS & DOCS</button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- SPA PAGES WRAPPER -->
+    <main class="flex-1">
+
+      <!-- ================= PAGE 1: HOME & LANDING ================= -->
+      <section id="page-home" class="space-y-6">
+        <div class="border-2 border-black p-8 md:p-12 text-center bg-white flex flex-col items-center justify-center min-h-[220px]">
+          <h1 class="text-3xl md:text-5xl font-black uppercase tracking-tight mb-4">SOMETHING</h1>
+          <p class="text-base md:text-lg max-w-2xl leading-relaxed text-gray-800">
+            STUFF<br>
+            MORE STUFF
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="border-2 border-black p-6 card-wf flex flex-col justify-between">
+            <div>
+              <h2 class="font-bold text-base uppercase border-b-2 border-black pb-2 mb-3">ETHICAL HOOK</h2>
+              <p class="text-sm leading-relaxed text-gray-700">
+                SOMETHING
+              </p>
+            </div>
+          </div>
+
+
+          <div class="border-2 border-black p-6 card-wf flex flex-col justify-between">
+            <h3 class="font-bold text-base uppercase border-b-2 border-black pb-2 mb-3">QUICK STATS</h3>
+            <div class="my-4">
+              <p class="text-sm leading-relaxed text-gray-700">
+                SOMETHING
+              </p>
+            </div>
+          </div>
+
+          <div class="border-2 border-black p-6 card-wf flex flex-col justify-between">
+            <h3 class="font-bold text-base uppercase border-b-2 border-black pb-2 mb-3">QUICK STATS</h3>
+            <div class="my-4">
+              <p class="text-sm leading-relaxed text-gray-700">
+                SOMETHING
+                </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-4 justify-center pt-4">
+          <button class="btn-wf text-base px-8 py-3 uppercase tracking-wider font-bold">
+            LAUNCH ORBIT MAP
+          </button>
+          <button class="btn-wf text-base px-8 py-3 uppercase tracking-wider font-bold">
+            READ DATA ANALYSIS
+          </button>
+        </div>
+      </section>
+
+      <!-- Reserve the three secondary pages while the landing page takes shape. -->
+      <section id="page-orbit" class="hidden"><h2>Orbit Map</h2></section>
+      <section id="page-data" class="hidden"><h2>Data Analysis</h2></section>
+      <section id="page-ethics" class="hidden"><h2>Ethics &amp; Docs</h2></section>
+
+    </main>
+
+    <!-- FOOTER WIREFRAME -->
+    <footer class="mt-8 pt-4 border-t-2 border-black flex flex-wrap justify-between items-center text-xs font-mono">
+      <div>SOMETHING HERE</div>
+      <div>PAGE <span id="page-num-display">1</span> OF 4</div>
+      <div>DEBRIS TRACKER</div>
+    </footer>
+
+  </div>
+
+</body>
+</html>
