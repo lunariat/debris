@@ -1,0 +1,69 @@
+/* Shared wireframe surfaces, buttons, and switches. */
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: #ffffff;
+  color: #000000;
+}
+
+.border-wf {
+  border: 2px solid #000000;
+}
+
+.border-wf-thin {
+  border: 1px solid #000000;
+}
+
+.btn-wf {
+  border: 2px solid #000000;
+  background-color: #ffffff;
+  color: #000000;
+  font-weight: 600;
+  font-size: 0.875rem;
+  padding: 0.5rem 1rem;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  cursor: pointer;
+}
+
+.btn-wf:hover {
+  background-color: #000000;
+  color: #ffffff;
+}
+
+.btn-wf-active {
+  background-color: #000000;
+  color: #ffffff;
+}
+
+.card-wf {
+  border: 2px solid #000000;
+  background-color: #ffffff;
+  padding: 1.25rem;
+}
+
+.toggle-checkbox {
+  appearance: none;
+  width: 42px;
+  height: 22px;
+  border: 2px solid #000000;
+  border-radius: 11px;
+  position: relative;
+  outline: none;
+  cursor: pointer;
+  background-color: #ffffff;
+}
+
+.toggle-checkbox::before {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  top: 2px;
+  left: 2px;
+  background-color: #000000;
+  transition: left 0.15s ease-in-out;
+}
+
+.toggle-checkbox:checked::before {
+  left: 22px;
+}
