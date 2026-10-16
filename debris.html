@@ -6,6 +6,8 @@
   <title>Space Debris Tracker Wireframe</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js for 3D Globe -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <!-- Custom Styles -->
   <link rel="stylesheet" href="debris.css">
 </head>
@@ -82,10 +84,242 @@
         </div>
       </section>
 
-      <!-- Reserve the three secondary pages while the landing page takes shape. -->
-      <section id="page-orbit" class="hidden"><h2>Orbit Map</h2></section>
-      <section id="page-data" class="hidden"><h2>Data Analysis</h2></section>
-      <section id="page-ethics" class="hidden"><h2>Ethics &amp; Docs</h2></section>
+      <!-- ================= PAGE 2: ORBIT MAP (STRICT 3 COLUMNS) ================= -->
+      <section id="page-orbit" class="hidden">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch w-full">
+
+          <!-- Column 1: Controls -->
+          <div class="w-full border-2 border-black p-4 card-wf flex flex-col justify-start">
+            <h2 class="font-bold text-sm uppercase border-b-2 border-black pb-2 mb-4">controls</h2>
+
+            <div class="space-y-4 text-xs font-bold">
+              <div class="flex items-center justify-between gap-2">
+                <span>rotate sphere</span>
+                <input type="checkbox" id="toggle-rotate" checked class="toggle-checkbox" onchange="setSphereRotation(this.checked)">
+              </div>
+
+              <div class="flex items-center justify-between gap-2">
+                <span>orbit ring</span>
+                <input type="checkbox" id="toggle-orbits" checked class="toggle-checkbox" onchange="setOrbitRings(this.checked)">
+              </div>
+            </div>
+
+            <div class="mt-8 pt-4 border-t border-black text-[11px] text-gray-600 leading-normal">
+              Something
+            </div>
+          </div>
+
+          <!-- Column 2: 3D Sphere Canvas -->
+          <div class="w-full border-2 border-black p-2 card-wf flex flex-col relative min-h-[440px] bg-white">
+            <div class="absolute top-3 left-3 bg-white border-2 border-black px-2 py-1 text-xs font-bold uppercase z-10">
+              3D SPHERE
+            </div>
+            <div id="canvas-container" class="w-full h-full min-h-[400px] flex-1 cursor-grab active:cursor-grabbing"></div>
+          </div>
+
+          <!-- Column 3: Debris Inspector -->
+          <div class="w-full border-2 border-black p-4 card-wf flex flex-col justify-between">
+            <div>
+              <h2 class="font-bold text-sm uppercase border-b-2 border-black pb-2 mb-4 flex justify-between items-center">
+                <span>DEBRIS INSPECTOR</span>
+                <span id="inspect-indicator" class="w-2.5 h-2.5 bg-black rounded-full inline-block"></span>
+              </h2>
+
+              <div id="inspector-data" class="space-y-3 text-xs font-mono">
+                <div class="border-b border-gray-300 pb-1">
+                  <span class="text-gray-500 block text-[10px]">NAME:</span>
+                  <span id="info-name" class="font-bold text-sm">something weird</span>
+                </div>
+                <div class="border-b border-gray-300 pb-1">
+                  <span class="text-gray-500 block text-[10px]">DEBRIS TYPE:</span>
+                  <span id="info-type" class="font-bold">Debris Type</span>
+                </div>
+                <div class="border-b border-gray-300 pb-1">
+                  <span class="text-gray-500 block text-[10px]">something:</span>
+                  <span id="info-filter" class="font-bold">bhfuhewufwe</span>
+                </div>
+                <div class="border-b border-gray-300 pb-1">
+                  <span class="text-gray-500 block text-[10px]">ORBIT NO:</span>
+                  <span id="info-orbit" class="font-bold">some #</span>
+                </div>
+                <div class="border-b border-gray-300 pb-1">
+                  <span class="text-gray-500 block text-[10px]">something:</span>
+                  <span id="info-alt" class="font-bold">some #</span>
+                </div>
+                <div class="border-b border-gray-300 pb-1">
+                  <span class="text-gray-500 block text-[10px]">COORDS:</span>
+                  <span id="info-coords" class="font-bold">some #'s</span>
+                </div>
+                <div class="border-b border-gray-300 pb-1">
+                  <span class="text-gray-500 block text-[10px]">something:</span>
+                  <span id="info-altval" class="font-bold">some #</span>
+                </div>
+                <div>
+                  <span class="text-gray-500 block text-[10px]">something:</span>
+                  <span id="info-time" class="font-bold">some #</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t-2 border-black">
+              <button disabled class="btn-wf w-full text-xs uppercase font-bold py-2">
+                POINT
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ================= PAGE 3: DATA ANALYSIS & REPORT ================= -->
+      <section id="page-data" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 border-2 border-black p-5 card-wf space-y-3">
+            <h2 class="font-bold text-sm uppercase border-b-2 border-black pb-2">DATASET OVERVIEW</h2>
+            <p class="text-xs leading-relaxed text-gray-800">
+              SOMETHING
+            </p>
+            <p class="text-xs leading-relaxed text-gray-800">
+              SOMETHING
+            </p>
+            <div class="border-2 border-black p-3 bg-gray-50 font-mono text-xs space-y-1">
+              <div>> something</div>
+              <div>> something</div>
+              <div>> something</div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 border-2 border-black p-5 card-wf space-y-4">
+            <h2 class="font-bold text-sm uppercase border-b-2 border-black pb-2">GRAPHS/VISUALIZATIONS</h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="border-2 border-black p-3 flex flex-col items-center bg-white">
+                <span class="text-xs font-bold uppercase mb-2">Graph 1: something vs something</span>
+                <canvas id="chart1" width="240" height="160" class="w-full border border-black"></canvas>
+              </div>
+
+              <div class="border-2 border-black p-3 flex flex-col items-center bg-white">
+                <span class="text-xs font-bold uppercase mb-2">Graph 2: come kind of rate</span>
+                <canvas id="chart2" width="240" height="160" class="w-full border border-black"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="border-2 border-black p-5 card-wf space-y-4">
+          <h2 class="font-bold text-sm uppercase border-b-2 border-black pb-2">MODEL TESTING & RESULTS</h2>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-4 text-xs leading-relaxed text-gray-800 space-y-2">
+              <p>
+                Something
+              </p>
+              <p>
+                Something
+              </p>
+            </div>
+
+            <div class="lg:col-span-8 overflow-x-auto">
+              <span class="font-bold text-xs uppercase block mb-2">SOME TABLE</span>
+              <table class="w-full text-xs font-mono border-2 border-black text-left">
+                <thead class="bg-black text-white">
+                  <tr>
+                    <th class="p-2 border-r border-white">something</th>
+                    <th class="p-2 border-r border-white">something</th>
+                    <th class="p-2 border-r border-white">something</th>
+                    <th class="p-2">something</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y-2 divide-black">
+                  <tr>
+                    <td class="p-2 border-r border-black font-bold">SOMETHING </td>
+                    <td class="p-2 border-r border-black">some #</td>
+                    <td class="p-2 border-r border-black">some #</td>
+                    <td class="p-2">some #</td>
+                  </tr>
+                  <tr class="bg-gray-100">
+                    <td class="p-2 border-r border-black font-bold">SOMETHING</td>
+                    <td class="p-2 border-r border-black">some #</td>
+                    <td class="p-2 border-r border-black">some #</td>
+                    <td class="p-2">some #</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2 border-r border-black font-bold">SOMETHING</td>
+                    <td class="p-2 border-r border-black">some #</td>
+                    <td class="p-2 border-r border-black">some #</td>
+                    <td class="p-2">some #</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PAGE 4: ETHICAL FRAMEWORK & DOCS ================= -->
+      <section id="page-ethics" class="hidden space-y-6">
+        <div class="border-2 border-black p-6 card-wf space-y-3">
+          <h2 class="font-bold text-base uppercase border-b-2 border-black pb-2">
+            ETHICAL DEEP DIVE OF SOME KIND
+          </h2>
+          <div class="text-xs md:text-sm leading-relaxed space-y-3 text-gray-800">
+            <p>
+              Something
+            </p>
+            <p>
+              Something
+            </p>
+            <p>
+              Something
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="border-2 border-black p-5 card-wf space-y-3">
+            <h2 class="font-bold text-sm uppercase border-b-2 border-black pb-2">
+              DEVELOPER LOG (DEV LOG)
+            </h2>
+            <ul class="text-xs font-mono space-y-2 text-gray-800">
+              <li>
+                Something
+              </li>
+              <li>
+                Something
+              </li>
+              <li>
+                Something
+              </li>
+              <li>
+                Something
+              </li>
+              <li>
+                Something
+              </li>
+              <li>
+                Something
+              </li>
+            </ul>
+          </div>
+
+          <div class="border-2 border-black p-5 card-wf space-y-3">
+            <h2 class="font-bold text-sm uppercase border-b-2 border-black pb-2">
+              CITATIONS & STYLE GUIDE
+            </h2>
+            <div class="text-xs space-y-3 text-gray-800 leading-relaxed">
+              <p>
+                <strong>CITATIONS:</strong> OTHER STUFF
+              </p>
+              <p>
+                <strong>STYLE GUIDE:</strong> FIGURE IT OUT
+              </p>
+              <div class="border border-black p-2 bg-gray-50 font-mono text-[11px]">
+                Theme is currently black (#000000) & White (#FFFFFF) but it will be changed to something more space like
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
     </main>
 
