@@ -21,10 +21,10 @@
           SPACE DEBRIS TRACKER
         </div>
         <div class="flex flex-wrap gap-2 text-sm font-semibold">
-          <button id="nav-home" class="btn-wf btn-wf-active">HOME</button>
-          <button id="nav-orbit" class="btn-wf">ORBIT MAP</button>
-          <button id="nav-data" class="btn-wf">DATA ANALYSIS</button>
-          <button id="nav-ethics" class="btn-wf">ETHICS & DOCS</button>
+          <button onclick="switchPage('home')" id="nav-home" class="btn-wf btn-wf-active">HOME</button>
+          <button onclick="switchPage('orbit')" id="nav-orbit" class="btn-wf">ORBIT MAP</button>
+          <button onclick="switchPage('data')" id="nav-data" class="btn-wf">DATA ANALYSIS</button>
+          <button onclick="switchPage('ethics')" id="nav-ethics" class="btn-wf">ETHICS & DOCS</button>
         </div>
       </nav>
     </header>
@@ -73,10 +73,10 @@
         </div>
 
         <div class="flex flex-wrap gap-4 justify-center pt-4">
-          <button class="btn-wf text-base px-8 py-3 uppercase tracking-wider font-bold">
+          <button onclick="switchPage('orbit')" class="btn-wf text-base px-8 py-3 uppercase tracking-wider font-bold">
             LAUNCH ORBIT MAP
           </button>
-          <button class="btn-wf text-base px-8 py-3 uppercase tracking-wider font-bold">
+          <button onclick="switchPage('data')" class="btn-wf text-base px-8 py-3 uppercase tracking-wider font-bold">
             READ DATA ANALYSIS
           </button>
         </div>
@@ -98,5 +98,7 @@
 
   </div>
 
+  <!-- Application Logic -->
+  <script src="debris.js"></script>
 </body>
 </html>
