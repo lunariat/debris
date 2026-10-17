@@ -1,4 +1,15 @@
-// Update the selected tab before resizing the globe or drawing charts.
+/* SINGLE DEBRIS DATABASE RECORD */
+const singleDebrisData = {
+  name: "3D Debris",
+  type: "Debris Type",
+  filter: "6767676",
+  orbit: "Debris Node 67",
+  alt: "6767 km",
+  coords: "0.67, 6.7, 6767",
+  altVal: "6.7",
+  time: "00067676"
+};
+
 /* https://www.andrewconnell.com/courses-modules/teams-tabs/tab-project-overview-convert-to-single-page-app-spa/ */
 function switchPage(pageId) {
   const pages = ['home', 'orbit', 'data', 'ethics'];
@@ -25,12 +36,12 @@ function switchPage(pageId) {
   }
 }
 
-
 /* https://threejs.org/docs/#Sphere    https://threejs.org/docs/#SphereGeometry */
 let scene, camera, renderer;
-let sphereGroup, orbitRingMesh;
+let sphereGroup, orbitRingMesh, debrisPointMesh, hitTargetMesh;
 let isSphereRotating = true;
 let showOrbitRings = true;
+let raycaster, mouse;
 let isDragging = false;
 let prevMouse = { x: 0, y: 0 };
 
@@ -77,7 +88,31 @@ function initThreeJS() {
   orbitRingMesh.rotation.x = Math.PI / 6;
   sphereGroup.add(orbitRingMesh);
 
+  // 7. EXACTLY ONE FLOATING DEBRIS POINT OUTSIDE SPHERE
+  const pointGeo = new THREE.SphereGeometry(0.28, 12, 12);
+  const pointMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
+  debrisPointMesh = new THREE.Mesh(pointGeo, pointMat);
+
+  const posX = 7 * Math.cos(Math.PI / 4);
+  const posZ = 7 * Math.sin(Math.PI / 4);
+  const posY = posZ * Math.sin(Math.PI / 6);
+  const adjustedZ = posZ * Math.cos(Math.PI / 6);
+
+  debrisPointMesh.position.set(posX, posY, adjustedZ);
+  sphereGroup.add(debrisPointMesh);
+
+  // Invisible Expanded Hitbox for Click Reliability
+  const hitGeo = new THREE.SphereGeometry(0.9, 8, 8);
+  const hitMat = new THREE.MeshBasicMaterial({ visible: false });
+  hitTargetMesh = new THREE.Mesh(hitGeo, hitMat);
+  hitTargetMesh.position.copy(debrisPointMesh.position);
+  hitTargetMesh.userData = { isDebris: true };
+  sphereGroup.add(hitTargetMesh);
+
   // 8. Raycaster & Mouse Interactions
+  raycaster = new THREE.Raycaster();
+  mouse = new THREE.Vector2();
+
   const dom = renderer.domElement;
 
   dom.addEventListener('mousedown', (e) => {
@@ -98,6 +133,7 @@ function initThreeJS() {
   });
 
   window.addEventListener('mouseup', () => { isDragging = false; });
+  dom.addEventListener('click', onCanvasClick);
 
   window.addEventListener('resize', onWindowResize);
 
@@ -112,6 +148,39 @@ function animate() {
   }
 
   renderer.render(scene, camera);
+}
+
+// Convert canvas coordinates to the range expected by the raycaster.
+function onCanvasClick(event) {
+  const rect = renderer.domElement.getBoundingClientRect();
+  mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+  mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+  raycaster.setFromCamera(mouse, camera);
+  const intersects = raycaster.intersectObjects([hitTargetMesh, debrisPointMesh]);
+
+  if (intersects.length > 0) {
+    triggerDebrisClick();
+  }
+}
+
+// Pulse the selected marker and fill the inspector from the sample record.
+function triggerDebrisClick() {
+  debrisPointMesh.scale.set(1.8, 1.8, 1.8);
+  setTimeout(() => debrisPointMesh.scale.set(1.0, 1.0, 1.0), 300);
+
+  const indicator = document.getElementById('inspect-indicator');
+  indicator.classList.add('bg-white', 'border-2', 'border-black');
+  setTimeout(() => indicator.classList.remove('bg-white', 'border-2', 'border-black'), 300);
+
+  document.getElementById('info-name').innerText = singleDebrisData.name;
+  document.getElementById('info-type').innerText = singleDebrisData.type;
+  document.getElementById('info-filter').innerText = singleDebrisData.filter;
+  document.getElementById('info-orbit').innerText = singleDebrisData.orbit;
+  document.getElementById('info-alt').innerText = singleDebrisData.alt;
+  document.getElementById('info-coords').innerText = singleDebrisData.coords;
+  document.getElementById('info-altval').innerText = singleDebrisData.altVal;
+  document.getElementById('info-time').innerText = singleDebrisData.time;
 }
 
 function setSphereRotation(enabled) { isSphereRotating = enabled; }
