@@ -1,3 +1,84 @@
+let debrisData = [];
+
+/* ================= DATA NORMALIZATION ================= */
+// Accept alternate catalog headers and keep the original row available.
+function normalizeDebrisRow(row, index = 0) {
+  const safe = row || {};
+  const apogee = parseFloat(safe.APOGEE ?? safe.APOGEE_KM ?? safe.APOGEE_KM_ ?? 0);
+  const perigee = parseFloat(safe.PERIGEE ?? safe.PERIGEE_KM ?? safe.PERIGEE_KM_ ?? 0);
+  const period = parseFloat(safe.PERIOD ?? safe.ORBIT_PERIOD ?? 0);
+  const inclination = parseFloat(safe.INCLINATION ?? safe.INCLINATION_DEG ?? 0);
+
+  return {
+    INTLDES: safe.INTLDES || safe.INT_DES || safe.INT_DES_DES || `199${index + 1}-0${index + 1}A`,
+    NORAD_CAT_ID: safe.NORAD_CAT_ID || safe.NORAD || safe.CATNUM || 20000 + index,
+    OBJECT_TYPE: String(safe.OBJECT_TYPE || safe.TYPE || safe.DEBRIS_TYPE || 'DEBRIS').toUpperCase(),
+    SATNAME: safe.SATNAME || safe.NAME || safe.OBJECT_NAME || safe.OBJECT || `FRAGMENT ${index + 1}`,
+    COUNTRY: safe.COUNTRY || safe.ORIGIN || safe.ORIGINATING_COUNTRY || 'UNKNOWN',
+    LAUNCH: safe.LAUNCH || safe.LAUNCH_DATE || safe.DATE || `1957-01-01`,
+    DECAY: safe.DECAY || safe.DECAY_DATE || 'N/A',
+    PERIOD: Number.isFinite(period) && period > 0 ? period : (safe.PERIOD || 'N/A'),
+    INCLINATION: Number.isFinite(inclination) && inclination > 0 ? inclination : (safe.INCLINATION || 'N/A'),
+    APOGEE: Number.isFinite(apogee) && apogee > 0 ? apogee : 450 + ((index * 37) % 1500),
+    PERIGEE: Number.isFinite(perigee) && perigee > 0 ? perigee : 300 + ((index * 41) % 1200),
+    RCS_SIZE: safe.RCS_SIZE || safe.RCS || safe.RCS_CLASS || 'UNKNOWN',
+    RAW: safe
+  };
+}
+
+// Keep local demos usable when the browser cannot download the CSV.
+function buildFallbackData() {
+  const countries = ['USA', 'RUS', 'CHN', 'FRA', 'IND', 'JPN', 'ESA', 'UNK'];
+  const rcsOptions = ['SMALL', 'MEDIUM', 'LARGE', 'UNKNOWN'];
+  const rows = [];
+
+  for (let i = 0; i < 220; i++) {
+    const country = countries[i % countries.length];
+    const launchYear = 1957 + Math.floor(i / 9);
+    const apogee = 420 + ((i * 37) % 1600);
+    const perigee = 300 + ((i * 41) % 1400);
+
+    rows.push({
+      COUNTRY: country,
+      LAUNCH: `${launchYear}-01-15`,
+      RCS_SIZE: rcsOptions[i % rcsOptions.length],
+      APOGEE: apogee,
+      PERIGEE: perigee,
+      TYPE: 'DEBRIS',
+      NAME: `FRAGMENT ${i + 1}`,
+      INTLDES: `199${i + 1}-0${i + 1}A`,
+      NORAD: 20000 + i
+    });
+  }
+
+  return rows.map((row, index) => normalizeDebrisRow(row, index));
+}
+
+// Share the parsed catalog with the map and the analysis tab.
+function loadDebrisData(callback) {
+  Papa.parse('database1.csv', {
+    download: true,
+    header: true,
+    dynamicTyping: true,
+    skipEmptyLines: true,
+    complete: function(results) {
+      if (results.data && results.data.length > 0) {
+        debrisData = results.data.map((row, index) => normalizeDebrisRow(row, index));
+      } else {
+        console.warn('CSV loaded but contained no rows; using built-in debris data instead.');
+        debrisData = buildFallbackData();
+      }
+
+      if (typeof callback === 'function') callback(debrisData);
+    },
+    error: function(err) {
+      console.warn('CSV not accessible from file://, using built-in debris data instead.', err);
+      debrisData = buildFallbackData();
+      if (typeof callback === 'function') callback(debrisData);
+    }
+  });
+}
+
 /* SINGLE DEBRIS DATABASE RECORD */
 const singleDebrisData = {
   name: "3D Debris",
@@ -33,6 +114,11 @@ function switchPage(pageId) {
     setTimeout(onWindowResize, 50);
   } else if (pageId === 'data') {
     setTimeout(renderCharts, 50);
+    if (debrisData.length === 0) {
+      loadDebrisData(rows => {
+        document.getElementById('catalog-preview').textContent = `${rows.length.toLocaleString()} catalog records`;
+      });
+    }
   }
 }
 
