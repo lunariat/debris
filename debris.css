@@ -1,110 +1,142 @@
-/* Shared wireframe surfaces, buttons, and switches. */
 :root {
   --dark-navy: #071B70;
   --deep-blue: #182F85;
   --light-blue: #38BDF8;
   --white: #F8FAFC;
   --orange: #F59E0B;
+  --text-on-dark: #F8FAFC;
+  --text-on-light-blue: #071B70;
+  --text-on-orange: #061450;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  min-height: 100%;
 }
 
 body {
-  font-family: 'Inter', system-ui, sans-serif;
   background-color: var(--dark-navy);
+  color: var(--text-on-dark);
+  font-family: 'Inter', sans-serif;
+  font-size: 16px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+main {
+  flex: 1;
+  min-height: 0;
+}
+
+h1, h2, h3 {
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
   color: var(--white);
+  margin-bottom: 15px;
 }
 
-.border-wf {
-  border: 2px solid #000000;
+h1 { font-size: 32px; }
+h2 { font-size: 24px; }
+h3 { font-size: 20px; }
+
+p {
+  line-height: 1.6;
+  margin-bottom: 10px;
 }
 
-.border-wf-thin {
-  border: 1px solid #000000;
+.data-label {
+  font-family: 'Roboto Mono', monospace;
+  font-size: 14px;
+  color: var(--light-blue);
 }
 
-.btn-wf {
-  border: 2px solid #000000;
-  background-color: #ffffff;
-  color: #000000;
-  font-weight: 600;
-  font-size: 0.875rem;
-  padding: 0.5rem 1rem;
-  transition: background-color 0.15s ease, color 0.15s ease;
-  cursor: pointer;
-}
-
-.btn-wf:hover {
-  background-color: #000000;
-  color: #ffffff;
-}
-
-.btn-wf-active {
-  background-color: #000000;
-  color: #ffffff;
-}
-
-.card-wf {
-  border: 2px solid #000000;
-  background-color: #ffffff;
-  padding: 1.25rem;
-}
-
-.toggle-checkbox {
-  appearance: none;
-  width: 42px;
-  height: 22px;
-  border: 2px solid #000000;
-  border-radius: 11px;
-  position: relative;
-  outline: none;
-  cursor: pointer;
-  background-color: #ffffff;
-}
-
-.toggle-checkbox::before {
-  content: '';
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  top: 2px;
-  left: 2px;
-  background-color: #000000;
-  transition: left 0.15s ease-in-out;
-}
-
-.toggle-checkbox:checked::before {
-  left: 22px;
-}
-
-/* Apply the palette to the original Tailwind wireframe while the layout is in review. */
-body.bg-white {
-  background-color: var(--dark-navy);
-  color: var(--white);
-}
-
-.card-wf,
-header.bg-white,
-#page-home > .bg-white {
+/* Navigation */
+nav {
   background-color: var(--deep-blue);
+  padding: 20px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid var(--light-blue);
 }
 
-.card-wf,
-.border-black {
-  border-color: var(--light-blue);
+nav h2 {
+  margin: 0;
 }
 
-:is(.card-wf, #page-home) :is(.text-gray-500, .text-gray-600, .text-gray-700, .text-gray-800) {
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.nav-links button {
+  background: transparent;
+  border: 2px solid var(--light-blue);
   color: var(--white);
+  font-family: 'Inter', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  padding: 10px 20px;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: all 0.3s ease;
 }
 
-.btn-wf,
-.btn-wf:hover,
-.btn-wf-active {
-  border-color: var(--light-blue);
+.nav-links button:hover {
+  background-color: rgba(56, 189, 248, 0.2);
 }
 
-.btn-wf:hover,
-.btn-wf-active {
-  background-color: var(--light-blue);
-  color: var(--dark-navy);
+.nav-links button.btn-wf-active {
+  background: var(--light-blue);
+  color: var(--text-on-light-blue);
+}
+
+/* Pages */
+.page {
+  padding: 40px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Keep the inspector alongside the globe. */
+.orbit-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+#canvas-container {
+  flex: 1;
+  min-width: 0;
+  height: 520px;
+  background: radial-gradient(circle, #182F85 0%, #071B70 100%);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 8px;
+}
+
+#canvas-container canvas {
+  display: block;
+}
+
+.side-panel {
+  width: 300px;
+  background-color: var(--deep-blue);
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  overflow-wrap: anywhere;
 }

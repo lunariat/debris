@@ -1,4 +1,34 @@
+/* ================= PAGE NAVIGATION ================= */
 let debrisData = [];
+let dataLoaded = false;
+
+// Show a tab before measuring its canvas or initializing its charts.
+function switchPage(pageId) {
+  const pages = ['home', 'orbit', 'data', 'about'];
+  if (!pages.includes(pageId)) pageId = 'home';
+
+  pages.forEach(page => {
+    document.getElementById(`page-${page}`).classList.toggle('hidden', page !== pageId);
+    document.getElementById(`nav-${page}`).classList.toggle('btn-wf-active', page === pageId);
+  });
+
+  if (pageId === 'orbit') {
+    if (renderer) {
+      onWindowResize();
+    } else if (debrisData.length) {
+      initThreeJS(debrisData);
+    } else {
+      loadDebrisData(rows => initThreeJS(rows));
+    }
+  }
+
+  if (pageId === 'data' && !dataLoaded) {
+    loadDebrisData(rows => {
+      document.getElementById('catalog-preview').textContent = `${rows.length.toLocaleString()} catalog records`;
+      dataLoaded = true;
+    });
+  }
+}
 
 /* ================= DATA NORMALIZATION ================= */
 // Accept alternate catalog headers and keep the original row available.
@@ -79,224 +109,184 @@ function loadDebrisData(callback) {
   });
 }
 
-/* SINGLE DEBRIS DATABASE RECORD */
-const singleDebrisData = {
-  name: "3D Debris",
-  type: "Debris Type",
-  filter: "6767676",
-  orbit: "Debris Node 67",
-  alt: "6767 km",
-  coords: "0.67, 6.7, 6767",
-  altVal: "6.7",
-  time: "00067676"
-};
+/* ================= 3D GLOBE ENGINE ================= */
+let scene, camera, renderer, sphereGroup, raycaster, mouse;
+let debrisPoints = [];
+let isDragging = false;
+let dragStartX = 0;
+let dragStartY = 0;
 
-/* https://www.andrewconnell.com/courses-modules/teams-tabs/tab-project-overview-convert-to-single-page-app-spa/ */
-function switchPage(pageId) {
-  const pages = ['home', 'orbit', 'data', 'ethics'];
-  const pageNumbers = { 'home': 1, 'orbit': 2, 'data': 3, 'ethics': 4 };
+function setInfoPanel(info) {
+  const safeVal = (value) => value === undefined || value === null || value === '' ? 'N/A' : value;
 
-  pages.forEach(p => {
-    const pageEl = document.getElementById(`page-${p}`);
-    const navBtn = document.getElementById(`nav-${p}`);
-    if (p === pageId) {
-      pageEl.classList.remove('hidden');
-      navBtn.classList.add('btn-wf-active');
-    } else {
-      pageEl.classList.add('hidden');
-      navBtn.classList.remove('btn-wf-active');
-    }
-  });
-
-  document.getElementById('page-num-display').innerText = pageNumbers[pageId];
-
-  if (pageId === 'orbit') {
-    setTimeout(onWindowResize, 50);
-  } else if (pageId === 'data') {
-    setTimeout(renderCharts, 50);
-    if (debrisData.length === 0) {
-      loadDebrisData(rows => {
-        document.getElementById('catalog-preview').textContent = `${rows.length.toLocaleString()} catalog records`;
-      });
-    }
-  }
+  document.getElementById('info-intldes').innerText = safeVal(info.intldes);
+  document.getElementById('info-norad').innerText = safeVal(info.norad);
+  document.getElementById('info-type').innerText = safeVal(info.type);
+  document.getElementById('info-name').innerText = safeVal(info.name);
+  document.getElementById('info-country').innerText = safeVal(info.country);
+  document.getElementById('info-launch').innerText = safeVal(info.launch);
+  document.getElementById('info-decay').innerText = safeVal(info.decay);
+  document.getElementById('info-period').innerText = safeVal(info.period);
+  document.getElementById('info-inclination').innerText = safeVal(info.inclination);
+  document.getElementById('info-apogee').innerText = safeVal(info.apogee) !== 'N/A' ? `${info.apogee} km` : 'N/A';
+  document.getElementById('info-perigee').innerText = safeVal(info.perigee) !== 'N/A' ? `${info.perigee} km` : 'N/A';
+  document.getElementById('info-rcs').innerText = safeVal(info.rcs);
 }
 
-/* https://threejs.org/docs/#Sphere    https://threejs.org/docs/#SphereGeometry */
-let scene, camera, renderer;
-let sphereGroup, orbitRingMesh, debrisPointMesh, hitTargetMesh;
-let isSphereRotating = true;
-let showOrbitRings = true;
-let raycaster, mouse;
-let isDragging = false;
-let prevMouse = { x: 0, y: 0 };
-
-function initThreeJS() {
+function initThreeJS(rows = debrisData) {
   const container = document.getElementById('canvas-container');
-  const width = container.clientWidth || 400;
-  const height = container.clientHeight || 400;
+  if (!container || renderer) return;
 
-  // 1. Scene
+  const data = Array.isArray(rows) && rows.length ? rows : buildFallbackData();
+
   scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xffffff);
+  camera = new THREE.PerspectiveCamera(90, container.clientWidth / container.clientHeight, 0.1, 1000);
+  camera.position.z = 13.5;
 
-  // 2. Camera (Zoomed Out for Full Visibility)
-  camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
-  camera.position.set(0, 0, 16);
-
-  // 3. Renderer
-  renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setSize(width, height);
-  renderer.setPixelRatio(window.devicePixelRatio);
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setSize(container.clientWidth, container.clientHeight);
   container.appendChild(renderer.domElement);
 
-  // 4. Parent Group for Rotation
   sphereGroup = new THREE.Group();
   scene.add(sphereGroup);
 
-  // 5. Earth Sphere
   const sphereGeo = new THREE.SphereGeometry(4.5, 24, 24);
-  const sphereMat = new THREE.MeshBasicMaterial({
-    color: 0x000000,
-    wireframe: true,
-    transparent: true,
-    opacity: 0.85
+  const sphereMat = new THREE.MeshBasicMaterial({ color: 0x38BDF8, wireframe: true, transparent: true, opacity: 0.4 });
+  sphereGroup.add(new THREE.Mesh(sphereGeo, sphereMat));
+
+  const pointGeo = new THREE.SphereGeometry(0.055, 6, 6);
+  const hitGeo = new THREE.SphereGeometry(0.18, 6, 6);
+  const pointMat = new THREE.MeshBasicMaterial({ color: 0xF59E0B });
+
+  debrisPoints = [];
+
+  // Start with a smaller preview while checking the globe and the inspector.
+  const renderedRows = data.slice(0, 1500);
+  renderedRows.forEach((row, index) => {
+    const apogee = parseFloat(row.APOGEE) || 500;
+    const perigee = parseFloat(row.PERIGEE) || 300;
+
+    // Map real orbital altitudes onto a stable visualization range.
+    // Using the mean altitude keeps each debris point near Earth and prevents
+    // random radii or an index-dependent offset from pushing objects outward.
+    const meanAltitudeKm = (Math.max(100, apogee) + Math.max(100, perigee)) / 2;
+    const minAltitude = 100;
+    const maxAltitude = 2000;
+    const normalizedAltitude = Math.max(0, Math.min(1,
+      (meanAltitudeKm - minAltitude) / (maxAltitude - minAltitude)
+    ));
+    const radius = 5.15 + normalizedAltitude * 3.2;
+
+    // Stable seed-based random sampling distributes both the full dataset and
+    // every filtered subset across the entire middle sphere.
+    const noradSeed = Number(row.NORAD_CAT_ID || row.NORAD || index);
+    const seed = Number.isFinite(noradSeed) ? noradSeed : index;
+
+    const hashValue = (value) => {
+      let hash = (Number(value) || 0) | 0;
+      hash = Math.imul(hash ^ (hash >>> 16), 0x45d9f3b);
+      hash = Math.imul(hash ^ (hash >>> 16), 0x45d9f3b);
+      return (hash ^ (hash >>> 16)) >>> 0;
+    };
+
+    const random1 = hashValue(seed * 2 + 17) / 4294967295;
+    const random2 = hashValue(seed * 3 + 29) / 4294967295;
+
+    const theta = random1 * Math.PI * 2;
+    const phi = Math.acos(2 * random2 - 1);
+
+    // Keep each point on or near its altitude shell while adding a tiny
+    // deterministic variation so identical NORAD objects do not stack.
+    const radiusVariation = (hashValue(seed * 7 + 61) / 4294967295 - 0.5) * 0.16;
+    const evenlyDistributedRadius = radius + radiusVariation;
+
+    const mesh = new THREE.Mesh(pointGeo, pointMat);
+    mesh.position.set(
+      evenlyDistributedRadius * Math.sin(phi) * Math.cos(theta),
+      evenlyDistributedRadius * Math.cos(phi),
+      evenlyDistributedRadius * Math.sin(phi) * Math.sin(theta)
+    );
+
+    const fullData = {
+      intldes: row.INTLDES || row.INTLDES || `199${index + 1}-0${index + 1}A`,
+      norad: row.NORAD_CAT_ID || row.NORAD || 20000 + index,
+      type: row.OBJECT_TYPE || row.TYPE || 'DEBRIS',
+      name: row.SATNAME || row.NAME || `FRAGMENT ${index + 1}`,
+      country: row.COUNTRY || 'UNKNOWN',
+      launch: row.LAUNCH || 'N/A',
+      decay: row.DECAY || 'N/A',
+      period: row.PERIOD || 'N/A',
+      inclination: row.INCLINATION || 'N/A',
+      rcs: row.RCS_SIZE || 'UNKNOWN',
+      apogee: apogee,
+      perigee: perigee,
+      raw: row
+    };
+
+    mesh.userData = fullData;
+
+    const hit = new THREE.Mesh(hitGeo, new THREE.MeshBasicMaterial({ visible: false }));
+    hit.position.copy(mesh.position);
+    hit.userData = fullData;
+
+    sphereGroup.add(mesh);
+    sphereGroup.add(hit);
+    debrisPoints.push({ mesh, hit, data: fullData });
   });
-  const earthSphere = new THREE.Mesh(sphereGeo, sphereMat);
-  sphereGroup.add(earthSphere);
 
-  // 6. Orbit Ring Line
-  const ringCurve = new THREE.EllipseCurve(0, 0, 7, 7, 0, 2 * Math.PI, false, 0);
-  const ringPoints = ringCurve.getPoints(64);
-  const ringGeo = new THREE.BufferGeometry().setFromPoints(ringPoints.map(p => new THREE.Vector3(p.x, 0, p.y)));
-  const ringMat = new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.4 });
-  orbitRingMesh = new THREE.Line(ringGeo, ringMat);
-  orbitRingMesh.rotation.x = Math.PI / 6;
-  sphereGroup.add(orbitRingMesh);
-
-  // 7. EXACTLY ONE FLOATING DEBRIS POINT OUTSIDE SPHERE
-  const pointGeo = new THREE.SphereGeometry(0.28, 12, 12);
-  const pointMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
-  debrisPointMesh = new THREE.Mesh(pointGeo, pointMat);
-
-  const posX = 7 * Math.cos(Math.PI / 4);
-  const posZ = 7 * Math.sin(Math.PI / 4);
-  const posY = posZ * Math.sin(Math.PI / 6);
-  const adjustedZ = posZ * Math.cos(Math.PI / 6);
-
-  debrisPointMesh.position.set(posX, posY, adjustedZ);
-  sphereGroup.add(debrisPointMesh);
-
-  // Invisible Expanded Hitbox for Click Reliability
-  const hitGeo = new THREE.SphereGeometry(0.9, 8, 8);
-  const hitMat = new THREE.MeshBasicMaterial({ visible: false });
-  hitTargetMesh = new THREE.Mesh(hitGeo, hitMat);
-  hitTargetMesh.position.copy(debrisPointMesh.position);
-  hitTargetMesh.userData = { isDebris: true };
-  sphereGroup.add(hitTargetMesh);
-
-  // 8. Raycaster & Mouse Interactions
   raycaster = new THREE.Raycaster();
   mouse = new THREE.Vector2();
 
-  const dom = renderer.domElement;
-
-  dom.addEventListener('mousedown', (e) => {
+  renderer.domElement.addEventListener('pointerdown', (e) => {
     isDragging = true;
-    prevMouse = { x: e.clientX, y: e.clientY };
+    dragStartX = e.clientX;
+    dragStartY = e.clientY;
+    renderer.domElement.setPointerCapture(e.pointerId);
   });
 
-  dom.addEventListener('mousemove', (e) => {
-    if (isDragging) {
-      const deltaX = e.clientX - prevMouse.x;
-      const deltaY = e.clientY - prevMouse.y;
+  renderer.domElement.addEventListener('pointermove', (e) => {
+    if (!isDragging || !sphereGroup) return;
+    const deltaX = e.clientX - dragStartX;
+    const deltaY = e.clientY - dragStartY;
+    dragStartX = e.clientX;
+    dragStartY = e.clientY;
 
-      sphereGroup.rotation.y += deltaX * 0.006;
-      sphereGroup.rotation.x += deltaY * 0.006;
+    sphereGroup.rotation.y += deltaX * 0.01;
+    sphereGroup.rotation.x += deltaY * 0.01;
+    sphereGroup.rotation.x = Math.max(-1.2, Math.min(1.2, sphereGroup.rotation.x));
+  });
 
-      prevMouse = { x: e.clientX, y: e.clientY };
+  renderer.domElement.addEventListener('pointerup', () => { isDragging = false; });
+  renderer.domElement.addEventListener('pointerleave', () => { isDragging = false; });
+  renderer.domElement.addEventListener('click', (e) => {
+    const rect = renderer.domElement.getBoundingClientRect();
+    mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(mouse, camera);
+    const intersects = raycaster.intersectObjects(debrisPoints.flatMap(d => [d.hit, d.mesh]), false);
+
+    if (intersects.length > 0) {
+      const owner = debrisPoints.find(d => d.mesh === intersects[0].object || d.hit === intersects[0].object);
+      if (owner) {
+        setInfoPanel(owner.data);
+      }
     }
   });
 
-  window.addEventListener('mouseup', () => { isDragging = false; });
-  dom.addEventListener('click', onCanvasClick);
-
   window.addEventListener('resize', onWindowResize);
-
   animate();
 }
 
 function animate() {
   requestAnimationFrame(animate);
-
-  if (isSphereRotating && !isDragging) {
-    sphereGroup.rotation.y += 0.002;
-  }
-
-  renderer.render(scene, camera);
-}
-
-// Convert canvas coordinates to the range expected by the raycaster.
-function onCanvasClick(event) {
-  const rect = renderer.domElement.getBoundingClientRect();
-  mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-  mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
-
-  raycaster.setFromCamera(mouse, camera);
-  const intersects = raycaster.intersectObjects([hitTargetMesh, debrisPointMesh]);
-
-  if (intersects.length > 0) {
-    triggerDebrisClick();
-  }
-}
-
-// Pulse the selected marker and fill the inspector from the sample record.
-function triggerDebrisClick() {
-  debrisPointMesh.scale.set(1.8, 1.8, 1.8);
-  setTimeout(() => debrisPointMesh.scale.set(1.0, 1.0, 1.0), 300);
-
-  const indicator = document.getElementById('inspect-indicator');
-  indicator.classList.add('bg-white', 'border-2', 'border-black');
-  setTimeout(() => indicator.classList.remove('bg-white', 'border-2', 'border-black'), 300);
-
-  document.getElementById('info-name').innerText = singleDebrisData.name;
-  document.getElementById('info-type').innerText = singleDebrisData.type;
-  document.getElementById('info-filter').innerText = singleDebrisData.filter;
-  document.getElementById('info-orbit').innerText = singleDebrisData.orbit;
-  document.getElementById('info-alt').innerText = singleDebrisData.alt;
-  document.getElementById('info-coords').innerText = singleDebrisData.coords;
-  document.getElementById('info-altval').innerText = singleDebrisData.altVal;
-  document.getElementById('info-time').innerText = singleDebrisData.time;
-}
-
-function setSphereRotation(enabled) { isSphereRotating = enabled; }
-function setOrbitRings(enabled) {
-  showOrbitRings = enabled;
-  if (orbitRingMesh) orbitRingMesh.visible = enabled;
+  if (sphereGroup) sphereGroup.rotation.y += 0.002;
+  if (renderer) renderer.render(scene, camera);
 }
 
 function onWindowResize() {
   const container = document.getElementById('canvas-container');
   if (!container || !renderer) return;
-  const width = container.clientWidth;
-  const height = container.clientHeight;
-  camera.aspect = width / height;
+  camera.aspect = container.clientWidth / container.clientHeight;
   camera.updateProjectionMatrix();
-  renderer.setSize(width, height);
+  renderer.setSize(container.clientWidth, container.clientHeight);
 }
-
-// Draw axes in the empty chart frames while the catalog is being prepared.
-function renderCharts() {
-  document.querySelectorAll('#page-data canvas').forEach(canvas => {
-    const context = canvas.getContext('2d');
-    context.clearRect(0, 0, canvas.width, canvas.height);
-    context.strokeStyle = '#000000';
-    context.beginPath();
-    context.moveTo(24, 16);
-    context.lineTo(24, canvas.height - 20);
-    context.lineTo(canvas.width - 16, canvas.height - 20);
-    context.stroke();
-  });
-}
-
-window.addEventListener('load', initThreeJS);

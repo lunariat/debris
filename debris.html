@@ -3,336 +3,80 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Space Debris Tracker Wireframe</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Three.js for 3D Globe -->
+  <title>Orbital Debris Tracker</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Roboto+Mono&display=swap" rel="stylesheet">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="debris.css">
+
+  <!-- Libraries -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Roboto+Mono&display=swap" rel="stylesheet">
-  <!-- Custom Styles -->
-  <link rel="stylesheet" href="debris.css">
 </head>
-<body class="min-h-screen bg-white text-black p-4 md:p-8 flex flex-col justify-between">
+<body>
 
-  <!-- OUTER WIREFRAME CONTAINER FRAME -->
-  <div class="max-w-7xl mx-auto w-full border-2 border-black p-4 md:p-6 card-wf flex-1 flex flex-col justify-between">
+  <!-- Navigation -->
+  <nav>
+    <div class="logo">
+      <h2>Orbital Debris Tracker</h2>
+    </div>
+    <div class="nav-links">
+      <button id="nav-home" class="btn-wf-active" onclick="switchPage('home')">Home</button>
+      <button id="nav-orbit" onclick="switchPage('orbit')">Orbit Map</button>
+      <button id="nav-data" onclick="switchPage('data')">Data Analysis</button>
+      <button id="nav-about" onclick="switchPage('about')">About</button>
+    </div>
+  </nav>
 
-    <!-- GLOBAL NAVBAR -->
-    <header class="border-2 border-black p-3 mb-6 bg-white">
-      <nav class="flex flex-col sm:flex-row justify-between items-center gap-4">
-        <div class="font-bold text-lg uppercase tracking-wider flex items-center gap-2">
-          SPACE DEBRIS TRACKER
-        </div>
-        <div class="flex flex-wrap gap-2 text-sm font-semibold">
-          <button onclick="switchPage('home')" id="nav-home" class="btn-wf btn-wf-active">HOME</button>
-          <button onclick="switchPage('orbit')" id="nav-orbit" class="btn-wf">ORBIT MAP</button>
-          <button onclick="switchPage('data')" id="nav-data" class="btn-wf">DATA ANALYSIS</button>
-          <button onclick="switchPage('ethics')" id="nav-ethics" class="btn-wf">ETHICS & DOCS</button>
-        </div>
-      </nav>
-    </header>
+  <main>
+    <!-- PAGE 1: HOME -->
+    <section id="page-home" class="page">
+      <h1>Space Debris Tracker</h1>
+      <p>Explore debris records on the orbit map or view the catalog summary.</p>
+    </section>
 
-    <!-- SPA PAGES WRAPPER -->
-    <main class="flex-1">
+    <!-- Orbit map and catalog record inspector -->
+    <section id="page-orbit" class="page hidden">
+      <div class="orbit-layout">
+        <div id="canvas-container"></div>
 
-      <!-- ================= PAGE 1: HOME & LANDING ================= -->
-      <section id="page-home" class="space-y-6">
-        <div class="border-2 border-black p-8 md:p-12 text-center bg-white flex flex-col items-center justify-center min-h-[220px]">
-          <h1 class="text-3xl md:text-5xl font-black uppercase tracking-tight mb-4">SOMETHING</h1>
-          <p class="text-base md:text-lg max-w-2xl leading-relaxed text-gray-800">
-            STUFF<br>
-            MORE STUFF
-          </p>
-        </div>
+        <aside id="info-panel" class="side-panel">
+          <h3>Debris Info</h3>
+          <p><strong>INTLDES:</strong> <span id="info-intldes" class="data-label">—</span></p>
+          <p><strong>NORAD_CAT_ID:</strong> <span id="info-norad" class="data-label">—</span></p>
+          <p><strong>OBJECT_TYPE:</strong> <span id="info-type" class="data-label">—</span></p>
+          <p><strong>SATNAME:</strong> <span id="info-name" class="data-label">—</span></p>
+          <p><strong>COUNTRY:</strong> <span id="info-country" class="data-label">—</span></p>
+          <p><strong>LAUNCH:</strong> <span id="info-launch" class="data-label">—</span></p>
+          <p><strong>DECAY:</strong> <span id="info-decay" class="data-label">—</span></p>
+          <p><strong>PERIOD:</strong> <span id="info-period" class="data-label">—</span></p>
+          <p><strong>INCLINATION:</strong> <span id="info-inclination" class="data-label">—</span></p>
+          <p><strong>APOGEE:</strong> <span id="info-apogee" class="data-label">—</span></p>
+          <p><strong>PERIGEE:</strong> <span id="info-perigee" class="data-label">—</span></p>
+          <p><strong>RCS_SIZE:</strong> <span id="info-rcs" class="data-label">—</span></p>
+        </aside>
+      </div>
+    </section>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div class="border-2 border-black p-6 card-wf flex flex-col justify-between">
-            <div>
-              <h2 class="font-bold text-base uppercase border-b-2 border-black pb-2 mb-3">ETHICAL HOOK</h2>
-              <p class="text-sm leading-relaxed text-gray-700">
-                SOMETHING
-              </p>
-            </div>
-          </div>
+    <!-- PAGE 3: LIVE DATA CHARTS -->
+    <section id="page-data" class="page hidden">
+      <h1>Data Analysis</h1>
 
+      <p id="catalog-preview" aria-live="polite">Loading catalog…</p>
+    </section>
 
-          <div class="border-2 border-black p-6 card-wf flex flex-col justify-between">
-            <h3 class="font-bold text-base uppercase border-b-2 border-black pb-2 mb-3">QUICK STATS</h3>
-            <div class="my-4">
-              <p class="text-sm leading-relaxed text-gray-700">
-                SOMETHING
-              </p>
-            </div>
-          </div>
+    <!-- PAGE 4: ABOUT -->
+    <section id="page-about" class="page hidden">
+      <h1>About</h1>
 
-          <div class="border-2 border-black p-6 card-wf flex flex-col justify-between">
-            <h3 class="font-bold text-base uppercase border-b-2 border-black pb-2 mb-3">QUICK STATS</h3>
-            <div class="my-4">
-              <p class="text-sm leading-relaxed text-gray-700">
-                SOMETHING
-                </p>
-            </div>
-          </div>
-        </div>
+      <p>Background and source notes will go here.</p>
+    </section>
+  </main>
 
-        <div class="flex flex-wrap gap-4 justify-center pt-4">
-          <button onclick="switchPage('orbit')" class="btn-wf text-base px-8 py-3 uppercase tracking-wider font-bold">
-            LAUNCH ORBIT MAP
-          </button>
-          <button onclick="switchPage('data')" class="btn-wf text-base px-8 py-3 uppercase tracking-wider font-bold">
-            READ DATA ANALYSIS
-          </button>
-        </div>
-      </section>
-
-      <!-- ================= PAGE 2: ORBIT MAP (STRICT 3 COLUMNS) ================= -->
-      <section id="page-orbit" class="hidden">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch w-full">
-
-          <!-- Column 1: Controls -->
-          <div class="w-full border-2 border-black p-4 card-wf flex flex-col justify-start">
-            <h2 class="font-bold text-sm uppercase border-b-2 border-black pb-2 mb-4">controls</h2>
-
-            <div class="space-y-4 text-xs font-bold">
-              <div class="flex items-center justify-between gap-2">
-                <span>rotate sphere</span>
-                <input type="checkbox" id="toggle-rotate" checked class="toggle-checkbox" onchange="setSphereRotation(this.checked)">
-              </div>
-
-              <div class="flex items-center justify-between gap-2">
-                <span>orbit ring</span>
-                <input type="checkbox" id="toggle-orbits" checked class="toggle-checkbox" onchange="setOrbitRings(this.checked)">
-              </div>
-            </div>
-
-            <div class="mt-8 pt-4 border-t border-black text-[11px] text-gray-600 leading-normal">
-              Something
-            </div>
-          </div>
-
-          <!-- Column 2: 3D Sphere Canvas -->
-          <div class="w-full border-2 border-black p-2 card-wf flex flex-col relative min-h-[440px] bg-white">
-            <div class="absolute top-3 left-3 bg-white border-2 border-black px-2 py-1 text-xs font-bold uppercase z-10">
-              3D SPHERE
-            </div>
-            <div id="canvas-container" class="w-full h-full min-h-[400px] flex-1 cursor-grab active:cursor-grabbing"></div>
-          </div>
-
-          <!-- Column 3: Debris Inspector -->
-          <div class="w-full border-2 border-black p-4 card-wf flex flex-col justify-between">
-            <div>
-              <h2 class="font-bold text-sm uppercase border-b-2 border-black pb-2 mb-4 flex justify-between items-center">
-                <span>DEBRIS INSPECTOR</span>
-                <span id="inspect-indicator" class="w-2.5 h-2.5 bg-black rounded-full inline-block"></span>
-              </h2>
-
-              <div id="inspector-data" class="space-y-3 text-xs font-mono">
-                <div class="border-b border-gray-300 pb-1">
-                  <span class="text-gray-500 block text-[10px]">NAME:</span>
-                  <span id="info-name" class="font-bold text-sm">something weird</span>
-                </div>
-                <div class="border-b border-gray-300 pb-1">
-                  <span class="text-gray-500 block text-[10px]">DEBRIS TYPE:</span>
-                  <span id="info-type" class="font-bold">Debris Type</span>
-                </div>
-                <div class="border-b border-gray-300 pb-1">
-                  <span class="text-gray-500 block text-[10px]">something:</span>
-                  <span id="info-filter" class="font-bold">bhfuhewufwe</span>
-                </div>
-                <div class="border-b border-gray-300 pb-1">
-                  <span class="text-gray-500 block text-[10px]">ORBIT NO:</span>
-                  <span id="info-orbit" class="font-bold">some #</span>
-                </div>
-                <div class="border-b border-gray-300 pb-1">
-                  <span class="text-gray-500 block text-[10px]">something:</span>
-                  <span id="info-alt" class="font-bold">some #</span>
-                </div>
-                <div class="border-b border-gray-300 pb-1">
-                  <span class="text-gray-500 block text-[10px]">COORDS:</span>
-                  <span id="info-coords" class="font-bold">some #'s</span>
-                </div>
-                <div class="border-b border-gray-300 pb-1">
-                  <span class="text-gray-500 block text-[10px]">something:</span>
-                  <span id="info-altval" class="font-bold">some #</span>
-                </div>
-                <div>
-                  <span class="text-gray-500 block text-[10px]">something:</span>
-                  <span id="info-time" class="font-bold">some #</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="mt-4 pt-3 border-t-2 border-black">
-              <button onclick="triggerDebrisClick()" class="btn-wf w-full text-xs uppercase font-bold py-2">
-                POINT
-              </button>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      <!-- ================= PAGE 3: DATA ANALYSIS & REPORT ================= -->
-      <section id="page-data" class="hidden space-y-6">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div class="lg:col-span-5 border-2 border-black p-5 card-wf space-y-3">
-            <h2 class="font-bold text-sm uppercase border-b-2 border-black pb-2">DATASET OVERVIEW</h2>
-            <p class="text-xs leading-relaxed text-gray-800">
-              SOMETHING
-            </p>
-            <p class="text-xs leading-relaxed text-gray-800">
-              SOMETHING
-            </p>
-            <div class="border-2 border-black p-3 bg-gray-50 font-mono text-xs space-y-1">
-              <div id="catalog-preview" aria-live="polite">Loading catalog…</div>
-            </div>
-          </div>
-
-          <div class="lg:col-span-7 border-2 border-black p-5 card-wf space-y-4">
-            <h2 class="font-bold text-sm uppercase border-b-2 border-black pb-2">GRAPHS/VISUALIZATIONS</h2>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div class="border-2 border-black p-3 flex flex-col items-center bg-white">
-                <span class="text-xs font-bold uppercase mb-2">Graph 1: something vs something</span>
-                <canvas id="chart1" width="240" height="160" class="w-full border border-black"></canvas>
-              </div>
-
-              <div class="border-2 border-black p-3 flex flex-col items-center bg-white">
-                <span class="text-xs font-bold uppercase mb-2">Graph 2: come kind of rate</span>
-                <canvas id="chart2" width="240" height="160" class="w-full border border-black"></canvas>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="border-2 border-black p-5 card-wf space-y-4">
-          <h2 class="font-bold text-sm uppercase border-b-2 border-black pb-2">MODEL TESTING & RESULTS</h2>
-
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div class="lg:col-span-4 text-xs leading-relaxed text-gray-800 space-y-2">
-              <p>
-                Something
-              </p>
-              <p>
-                Something
-              </p>
-            </div>
-
-            <div class="lg:col-span-8 overflow-x-auto">
-              <span class="font-bold text-xs uppercase block mb-2">SOME TABLE</span>
-              <table class="w-full text-xs font-mono border-2 border-black text-left">
-                <thead class="bg-black text-white">
-                  <tr>
-                    <th class="p-2 border-r border-white">something</th>
-                    <th class="p-2 border-r border-white">something</th>
-                    <th class="p-2 border-r border-white">something</th>
-                    <th class="p-2">something</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y-2 divide-black">
-                  <tr>
-                    <td class="p-2 border-r border-black font-bold">SOMETHING </td>
-                    <td class="p-2 border-r border-black">some #</td>
-                    <td class="p-2 border-r border-black">some #</td>
-                    <td class="p-2">some #</td>
-                  </tr>
-                  <tr class="bg-gray-100">
-                    <td class="p-2 border-r border-black font-bold">SOMETHING</td>
-                    <td class="p-2 border-r border-black">some #</td>
-                    <td class="p-2 border-r border-black">some #</td>
-                    <td class="p-2">some #</td>
-                  </tr>
-                  <tr>
-                    <td class="p-2 border-r border-black font-bold">SOMETHING</td>
-                    <td class="p-2 border-r border-black">some #</td>
-                    <td class="p-2 border-r border-black">some #</td>
-                    <td class="p-2">some #</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ================= PAGE 4: ETHICAL FRAMEWORK & DOCS ================= -->
-      <section id="page-ethics" class="hidden space-y-6">
-        <div class="border-2 border-black p-6 card-wf space-y-3">
-          <h2 class="font-bold text-base uppercase border-b-2 border-black pb-2">
-            ETHICAL DEEP DIVE OF SOME KIND
-          </h2>
-          <div class="text-xs md:text-sm leading-relaxed space-y-3 text-gray-800">
-            <p>
-              Something
-            </p>
-            <p>
-              Something
-            </p>
-            <p>
-              Something
-            </p>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div class="border-2 border-black p-5 card-wf space-y-3">
-            <h2 class="font-bold text-sm uppercase border-b-2 border-black pb-2">
-              DEVELOPER LOG (DEV LOG)
-            </h2>
-            <ul class="text-xs font-mono space-y-2 text-gray-800">
-              <li>
-                Something
-              </li>
-              <li>
-                Something
-              </li>
-              <li>
-                Something
-              </li>
-              <li>
-                Something
-              </li>
-              <li>
-                Something
-              </li>
-              <li>
-                Something
-              </li>
-            </ul>
-          </div>
-
-          <div class="border-2 border-black p-5 card-wf space-y-3">
-            <h2 class="font-bold text-sm uppercase border-b-2 border-black pb-2">
-              CITATIONS & STYLE GUIDE
-            </h2>
-            <div class="text-xs space-y-3 text-gray-800 leading-relaxed">
-              <p>
-                <strong>CITATIONS:</strong> OTHER STUFF
-              </p>
-              <p>
-                <strong>STYLE GUIDE:</strong> FIGURE IT OUT
-              </p>
-              <div class="border border-black p-2 bg-gray-50 font-mono text-[11px]">
-                Theme is currently black (#000000) & White (#FFFFFF) but it will be changed to something more space like
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-    </main>
-
-    <!-- FOOTER WIREFRAME -->
-    <footer class="mt-8 pt-4 border-t-2 border-black flex flex-wrap justify-between items-center text-xs font-mono">
-      <div>SOMETHING HERE</div>
-      <div>PAGE <span id="page-num-display">1</span> OF 4</div>
-      <div>DEBRIS TRACKER</div>
-    </footer>
-
-  </div>
-
-  <!-- Application Logic -->
   <script src="debris.js"></script>
 </body>
 </html>
