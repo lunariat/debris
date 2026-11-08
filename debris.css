@@ -176,3 +176,47 @@ nav h2 {
   line-height: 1.6;
   font-size: 0.96rem;
 }
+
+/* About Us */
+#page-about {
+  max-width: 900px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+#page-about h1 {
+  margin-bottom: 24px;
+}
+
+.about-simple {
+  background: var(--deep-blue);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 8px;
+  padding: 28px;
+}
+
+.about-simple h2 {
+  margin: 24px 0 8px;
+}
+
+.about-simple h2:first-child {
+  margin-top: 0;
+}
+
+.about-simple p {
+  color: rgba(248, 250, 252, 0.85);
+}
+
+.about-simple ul {
+  margin: 8px 0 0 20px;
+}
+
+.about-simple li {
+  line-height: 1.8;
+}
+
+.about-simple a {
+  color: var(--light-blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
