@@ -140,3 +140,39 @@ nav h2 {
   border: 1px solid rgba(56, 189, 248, 0.3);
   overflow-wrap: anywhere;
 }
+
+/* Dashboard Grid */
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 30px;
+  margin-top: 20px;
+}
+
+.chart-card {
+  background: var(--deep-blue);
+  border-radius: 8px;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  padding: 20px;
+}
+
+.chart-wrapper {
+  position: relative;
+  height: 320px;
+  width: 100%;
+  background: rgba(7, 27, 112, 0.5);
+  border-radius: 8px;
+}
+
+.chart-wrapper canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+.chart-description {
+  margin-top: 14px;
+  color: rgba(248, 250, 252, 0.85);
+  line-height: 1.6;
+  font-size: 0.96rem;
+}

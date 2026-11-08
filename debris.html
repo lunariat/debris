@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="debris.css">
 
   <!-- Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
 </head>
@@ -66,7 +67,17 @@
     <section id="page-data" class="page hidden">
       <h1>Data Analysis</h1>
 
-      <p id="catalog-preview" aria-live="polite">Loading catalog…</p>
+      <div class="dashboard">
+        <div class="chart-card">
+          <div class="chart-wrapper"><canvas id="chart1"></canvas></div>
+          <p id="chart1-desc" class="chart-description"></p>
+        </div>
+        <div class="chart-card">
+          <div class="chart-wrapper"><canvas id="chart2"></canvas></div>
+          <p id="chart2-desc" class="chart-description"></p>
+        </div>
+      </div>
+
     </section>
 
     <!-- PAGE 4: ABOUT -->

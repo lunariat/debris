@@ -24,7 +24,7 @@ function switchPage(pageId) {
 
   if (pageId === 'data' && !dataLoaded) {
     loadDebrisData(rows => {
-      document.getElementById('catalog-preview').textContent = `${rows.length.toLocaleString()} catalog records`;
+      processDataAndDrawCharts(rows);
       dataLoaded = true;
     });
   }
@@ -289,4 +289,83 @@ function onWindowResize() {
   camera.aspect = container.clientWidth / container.clientHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(container.clientWidth, container.clientHeight);
+}
+
+/* ================= LIVE DATA CHARTS ================= */
+function setChartDescriptions() {
+  const descriptions = {
+    chart1: 'This chart shows which countries or entities contribute the most tracked debris, helping explain where much of the orbital material originates from.',
+    chart2: 'This cumulative line shows the total debris count growing over time. A steadily rising slope suggests the debris population keeps accumulating, not just fluctuating year to year.',
+  };
+
+  Object.entries(descriptions).forEach(([chartId, text]) => {
+    const el = document.getElementById(`${chartId}-desc`);
+    if (el) el.textContent = text;
+  });
+}
+
+function buildCumulativeDebrisSeries(data) {
+  const yearCounts = {};
+  data.forEach(row => {
+    if (row.LAUNCH) {
+      const year = String(row.LAUNCH).substring(0, 4);
+      if (year.length === 4 && !Number.isNaN(Number(year))) yearCounts[year] = (yearCounts[year] || 0) + 1;
+    }
+  });
+
+  const sortedYears = Object.entries(yearCounts).sort((a, b) => a[0].localeCompare(b[0]));
+  let cumulativeTotal = 0;
+  return sortedYears.map(([year, count]) => {
+    cumulativeTotal += count;
+    return { year: Number(year), total: cumulativeTotal };
+  });
+}
+
+function processDataAndDrawCharts(data) {
+  Chart.defaults.color = '#F8FAFC';
+  Chart.defaults.font.family = "'Inter', sans-serif";
+
+  const optionsBase = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: { x: { grid: { color: 'rgba(56, 189, 248, 0.1)' } }, y: { grid: { color: 'rgba(56, 189, 248, 0.1)' } } }
+  };
+
+  try {
+    const countryCounts = {};
+    data.forEach(row => { if (row.COUNTRY) countryCounts[row.COUNTRY] = (countryCounts[row.COUNTRY] || 0) + 1; });
+    const sortedCountries = Object.entries(countryCounts).sort((a, b) => b[1] - a[1]).slice(0, 10);
+    new Chart(document.getElementById('chart1'), {
+      type: 'bar',
+      data: { labels: sortedCountries.map(item => item[0]), datasets: [{ data: sortedCountries.map(item => item[1]), backgroundColor: '#38BDF8' }] },
+      options: { ...optionsBase, indexAxis: 'y', plugins: { title: { display: true, text: 'Top 10 Originating Entities', color: '#F8FAFC' } } }
+    });
+
+    const cumulativeSeries = buildCumulativeDebrisSeries(data);
+    new Chart(document.getElementById('chart2'), {
+      type: 'line',
+      data: { labels: cumulativeSeries.map(item => item.year), datasets: [{ data: cumulativeSeries.map(item => item.total), borderColor: '#F59E0B', backgroundColor: 'rgba(245, 158, 11, 0.2)', fill: true, tension: 0.2 }] },
+      options: {
+        ...optionsBase,
+        scales: {
+          ...optionsBase.scales,
+          y: {
+            ...optionsBase.scales.y,
+            beginAtZero: false,
+            suggestedMin: 0,
+            suggestedMax: Math.max(...cumulativeSeries.map(item => item.total)) * 1.1,
+            ticks: {
+              callback: (value) => Number(value).toLocaleString()
+            }
+          }
+        },
+        plugins: { title: { display: true, text: 'Total Debris by Launch Year (Cumulative)', color: '#F8FAFC' } }
+      }
+    });
+    setChartDescriptions();
+
+  } catch (e) {
+    console.error("Error rendering charts: ", e);
+  }
 }
