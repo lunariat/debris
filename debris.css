@@ -108,8 +108,52 @@ nav h2 {
   min-height: 0;
 }
 
+/* Center the introduction and scale the logo with the viewport. */
+.home-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+  justify-items: center;
+  width: 100%;
+  text-align: center;
+}
+
+.home-copy {
+  max-width: 760px;
+}
+
+.home-logo-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 260px;
+  width: 100%;
+}
+
+.home-logo {
+  display: block;
+  width: min(100%, 720px);
+  max-height: 540px;
+  object-fit: contain;
+  border-radius: 18px;
+  box-shadow: 0 18px 40px rgba(56, 189, 248, 0.18);
+  margin: 0 auto;
+}
+
 .hidden {
   display: none !important;
+}
+
+@media (max-width: 760px) {
+  .home-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .home-logo-wrap {
+    order: -1;
+    min-height: 180px;
+  }
 }
 
 /* Keep the inspector alongside the globe. */
