@@ -296,6 +296,8 @@ function setChartDescriptions() {
   const descriptions = {
     chart1: 'This chart shows which countries or entities contribute the most tracked debris, helping explain where much of the orbital material originates from.',
     chart2: 'This cumulative line shows the total debris count growing over time. A steadily rising slope suggests the debris population keeps accumulating, not just fluctuating year to year.',
+    chart3: 'This breakdown highlights the size of debris objects. Smaller fragments are usually far more numerous, while larger objects are less common but more dangerous in a collision.',
+    chart4: 'This altitude scatter plot shows where debris tends to cluster in low Earth orbit, helping visualize the density of objects at different orbital heights.'
   };
 
   Object.entries(descriptions).forEach(([chartId, text]) => {
@@ -363,8 +365,30 @@ function processDataAndDrawCharts(data) {
         plugins: { title: { display: true, text: 'Total Debris by Launch Year (Cumulative)', color: '#F8FAFC' } }
       }
     });
-    setChartDescriptions();
 
+    const rcsCounts = { 'MEDIUM': 0, 'SMALL': 0, 'LARGE': 0, 'UNKNOWN': 0 };
+    data.forEach(row => {
+      const rcs = row.RCS_SIZE ? String(row.RCS_SIZE).toUpperCase() : 'UNKNOWN';
+      if (rcsCounts[rcs] !== undefined) rcsCounts[rcs]++; else rcsCounts['UNKNOWN']++;
+    });
+    new Chart(document.getElementById('chart3'), {
+      type: 'bar',
+      data: { labels: Object.keys(rcsCounts), datasets: [{ data: Object.values(rcsCounts), backgroundColor: ['#38BDF8', '#F59E0B', '#F8FAFC', '#071B70'] }] },
+      options: { ...optionsBase, plugins: { title: { display: true, text: 'RCS Size Breakdown', color: '#F8FAFC' } } }
+    });
+
+    const scatterData = [];
+    data.forEach(row => {
+      const ap = parseFloat(row.APOGEE); const pe = parseFloat(row.PERIGEE);
+      if (!isNaN(ap) && !isNaN(pe) && ap <= 2000 && pe <= 2000) scatterData.push({ x: pe, y: ap });
+    });
+    const step = Math.max(1, Math.floor(scatterData.length / 500));
+    new Chart(document.getElementById('chart4'), {
+      type: 'scatter',
+      data: { datasets: [{ data: scatterData.filter((_, i) => i % step === 0), backgroundColor: '#38BDF8', pointRadius: 2 }] },
+      options: { ...optionsBase, plugins: { title: { display: true, text: 'LEO Altitudes', color: '#F8FAFC' } } }
+    });
+    setChartDescriptions();
   } catch (e) {
     console.error("Error rendering charts: ", e);
   }
