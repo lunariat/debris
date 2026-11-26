@@ -373,7 +373,7 @@ function processDataAndDrawCharts(data) {
     });
     new Chart(document.getElementById('chart3'), {
       type: 'bar',
-      data: { labels: Object.keys(rcsCounts), datasets: [{ data: Object.values(rcsCounts), backgroundColor: ['#38BDF8', '#F59E0B', '#F8FAFC', '#071B70'] }] },
+      data: { labels: Object.keys(rcsCounts), datasets: [{ data: Object.values(rcsCounts), backgroundColor: ['#38BDF8', '#F59E0B', '#F8FAFC', '#9DA9DF'] }] },
       options: { ...optionsBase, plugins: { title: { display: true, text: 'RCS Size Breakdown', color: '#F8FAFC' } } }
     });
 
