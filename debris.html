@@ -53,6 +53,46 @@
     <!-- Orbit map and catalog record inspector -->
     <section id="page-orbit" class="page hidden">
       <div class="orbit-layout">
+        <aside id="filter-panel" class="side-panel filter-panel" aria-label="Debris filters">
+          <div class="panel-heading">
+            <h3>Filter Debris</h3>
+          </div>
+
+          <div id="filter-controls">
+            <div class="filter-group">
+              <label for="country-filter">Country</label>
+              <select id="country-filter">
+                <option value="ALL">All Countries</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label>Launch Year</label>
+              <div class="year-range">
+                <div>
+                  <span>From</span>
+                  <input id="year-min" type="text" inputmode="numeric" autocomplete="off">
+                </div>
+                <div>
+                  <span>To</span>
+                  <input id="year-max" type="text" inputmode="numeric" autocomplete="off">
+                </div>
+              </div>
+            </div>
+
+            <fieldset class="filter-group rcs-filter">
+              <legend>RCS Size</legend>
+              <label><input type="checkbox" name="rcs-filter" value="SMALL" checked><span>Small</span></label>
+              <label><input type="checkbox" name="rcs-filter" value="MEDIUM" checked><span>Medium</span></label>
+              <label><input type="checkbox" name="rcs-filter" value="LARGE" checked><span>Large</span></label>
+              <label><input type="checkbox" name="rcs-filter" value="UNKNOWN" checked><span>Unknown</span></label>
+            </fieldset>
+
+            <button id="reset-filters" class="reset-button" type="button">Reset Filters</button>
+            <p id="filter-count" class="filter-count" aria-live="polite">Showing 0 / 0 objects</p>
+          </div>
+        </aside>
+
         <div id="canvas-container"></div>
 
         <aside id="info-panel" class="side-panel">

@@ -160,8 +160,7 @@ function initThreeJS(rows = debrisData) {
 
   debrisPoints = [];
 
-  // Start with a smaller preview while checking the globe and the inspector.
-  const renderedRows = data.slice(0, 1500);
+  const renderedRows = data.slice(0, 35936);
   renderedRows.forEach((row, index) => {
     const apogee = parseFloat(row.APOGEE) || 500;
     const perigee = parseFloat(row.PERIGEE) || 300;
@@ -274,6 +273,7 @@ function initThreeJS(rows = debrisData) {
   });
 
   window.addEventListener('resize', onWindowResize);
+  setupDebrisFilters(data);
   animate();
 }
 
@@ -391,5 +391,160 @@ function processDataAndDrawCharts(data) {
     setChartDescriptions();
   } catch (e) {
     console.error("Error rendering charts: ", e);
+  }
+}
+
+/* ================= DEBRIS FILTERS ================= */
+let debrisFilter = {
+  country: 'ALL',
+  yearMin: null,
+  yearMax: null,
+  rcs: new Set(['SMALL', 'MEDIUM', 'LARGE', 'UNKNOWN'])
+};
+let filterBounds = { minYear: null, maxYear: null };
+
+function getLaunchYear(row) {
+  const value = row.LAUNCH ?? row.launch;
+  if (value === undefined || value === null || value === '') return null;
+  const match = String(value).match(/(19|20)\d{2}/);
+  return match ? Number(match[0]) : null;
+}
+
+function getRcsSize(row) {
+  const value = row.RCS_SIZE ?? row.rcs;
+  if (value === undefined || value === null || String(value).trim() === '') return 'UNKNOWN';
+  const normalized = String(value).trim().toUpperCase();
+  return ['SMALL', 'MEDIUM', 'LARGE'].includes(normalized) ? normalized : 'UNKNOWN';
+}
+
+function setupDebrisFilters(rows) {
+  const countrySelect = document.getElementById('country-filter');
+  if (!countrySelect) return;
+
+  const countries = [...new Set(rows
+    .map(row => String(row.COUNTRY ?? row.country ?? '').trim())
+    .filter(Boolean)
+  )].sort((a, b) => a.localeCompare(b));
+
+  countrySelect.innerHTML = '<option value="ALL">All Countries</option>';
+  countries.forEach(country => {
+    const option = document.createElement('option');
+    option.value = country;
+    option.textContent = country;
+    countrySelect.appendChild(option);
+  });
+
+  const years = rows.map(getLaunchYear).filter(year => Number.isFinite(year));
+  if (years.length) {
+    filterBounds.minYear = Math.min(...years);
+    filterBounds.maxYear = Math.max(...years);
+  } else {
+    filterBounds.minYear = null;
+    filterBounds.maxYear = null;
+  }
+
+  const minInput = document.getElementById('year-min');
+  const maxInput = document.getElementById('year-max');
+  if (filterBounds.minYear !== null) {
+    [minInput, maxInput].forEach(input => {
+      input.min = filterBounds.minYear;
+      input.max = filterBounds.maxYear;
+    });
+    minInput.value = filterBounds.minYear;
+    maxInput.value = filterBounds.maxYear;
+  }
+  debrisFilter.yearMin = filterBounds.minYear;
+  debrisFilter.yearMax = filterBounds.maxYear;
+
+  if (!countrySelect.dataset.bound) {
+    countrySelect.addEventListener('change', () => {
+      debrisFilter.country = countrySelect.value;
+      applyDebrisFilters();
+    });
+
+    minInput.addEventListener('change', () => {
+      const value = Number(minInput.value);
+      debrisFilter.yearMin = Number.isFinite(value) ? Math.max(filterBounds.minYear, value) : filterBounds.minYear;
+      minInput.value = debrisFilter.yearMin;
+      if (debrisFilter.yearMin > debrisFilter.yearMax) {
+        debrisFilter.yearMax = debrisFilter.yearMin;
+        maxInput.value = debrisFilter.yearMax;
+      }
+      applyDebrisFilters();
+    });
+
+    maxInput.addEventListener('change', () => {
+      const value = Number(maxInput.value);
+      debrisFilter.yearMax = Number.isFinite(value) ? Math.min(filterBounds.maxYear, value) : filterBounds.maxYear;
+      maxInput.value = debrisFilter.yearMax;
+      if (debrisFilter.yearMax < debrisFilter.yearMin) {
+        debrisFilter.yearMin = debrisFilter.yearMax;
+        minInput.value = debrisFilter.yearMin;
+      }
+      applyDebrisFilters();
+    });
+
+    document.querySelectorAll('input[name="rcs-filter"]').forEach(input => {
+      input.addEventListener('change', () => {
+        if (input.checked) debrisFilter.rcs.add(input.value);
+        else debrisFilter.rcs.delete(input.value);
+        applyDebrisFilters();
+      });
+    });
+
+    document.getElementById('reset-filters').addEventListener('click', resetDebrisFilters);
+    countrySelect.dataset.bound = 'true';
+  }
+
+  applyDebrisFilters();
+}
+
+function resetDebrisFilters() {
+  debrisFilter.country = 'ALL';
+  debrisFilter.yearMin = filterBounds.minYear;
+  debrisFilter.yearMax = filterBounds.maxYear;
+  debrisFilter.rcs = new Set(['SMALL', 'MEDIUM', 'LARGE', 'UNKNOWN']);
+
+  document.getElementById('country-filter').value = 'ALL';
+  document.getElementById('year-min').value = filterBounds.minYear ?? '';
+  document.getElementById('year-max').value = filterBounds.maxYear ?? '';
+  document.querySelectorAll('input[name="rcs-filter"]').forEach(input => { input.checked = true; });
+  applyDebrisFilters();
+}
+
+function matchesDebrisFilters(row) {
+  if (!row) return false;
+
+  const country = String(row.COUNTRY ?? row.country ?? '').trim();
+  if (debrisFilter.country !== 'ALL' && country !== debrisFilter.country) return false;
+
+  const year = getLaunchYear(row);
+  if (year !== null && debrisFilter.yearMin !== null && year < debrisFilter.yearMin) return false;
+  if (year !== null && debrisFilter.yearMax !== null && year > debrisFilter.yearMax) return false;
+  if (year === null && debrisFilter.yearMin !== null) return false;
+
+  return debrisFilter.rcs.has(getRcsSize(row));
+}
+
+function applyDebrisFilters() {
+  if (!Array.isArray(debrisPoints)) return;
+
+  let sphereVisible = 0;
+  let matchingTotal = 0;
+
+  if (debrisData.length) {
+    matchingTotal = debrisData.filter(matchesDebrisFilters).length;
+  }
+
+  debrisPoints.forEach(point => {
+    const visible = matchesDebrisFilters(point.data.raw);
+    point.mesh.visible = visible;
+    point.hit.visible = visible;
+    if (visible) sphereVisible++;
+  });
+
+  const count = document.getElementById('filter-count');
+  if (count) {
+    count.textContent = `Showing ${sphereVisible.toLocaleString()} / ${debrisData.length.toLocaleString()} objects`;
   }
 }

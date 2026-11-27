@@ -185,6 +185,104 @@ nav h2 {
   overflow-wrap: anywhere;
 }
 
+/* Filter controls use the same panel treatment as the inspector. */
+.panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.panel-heading h3 {
+  margin: 0;
+}
+
+.filter-group {
+  display: grid;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.filter-group label,
+.filter-group legend {
+  color: var(--white);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.filter-group select,
+.year-range input {
+  width: 100%;
+  min-height: 40px;
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  border-radius: 6px;
+  background: #071B70;
+  color: var(--white);
+  font-family: 'Inter', sans-serif;
+  padding: 8px 10px;
+}
+
+.year-range {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.year-range div {
+  display: grid;
+  gap: 5px;
+}
+
+.year-range span {
+  color: rgba(248, 250, 252, 0.72);
+  font-size: 11px;
+}
+
+.rcs-filter {
+  border: 0;
+  padding: 0;
+}
+
+.rcs-filter label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  cursor: pointer;
+}
+
+.rcs-filter input {
+  accent-color: var(--light-blue);
+}
+
+.reset-button {
+  width: 100%;
+  margin-top: 18px;
+  min-height: 40px;
+  border: 2px solid var(--light-blue);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--white);
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.reset-button:hover {
+  background: var(--light-blue);
+  color: var(--text-on-light-blue);
+}
+
+.filter-count {
+  margin: 12px 0 0;
+  border-top: 1px solid rgba(56, 189, 248, 0.2);
+  padding-top: 12px;
+  color: var(--light-blue);
+  font-family: 'Roboto Mono', monospace;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 /* Dashboard Grid */
 .dashboard {
   display: grid;
