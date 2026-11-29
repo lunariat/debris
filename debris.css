@@ -156,33 +156,52 @@ nav h2 {
   }
 }
 
-/* Keep the inspector alongside the globe. */
+/* Layer the controls and inspector over the full-width globe on large screens. */
+#page-orbit {
+  padding: 0;
+  overflow: visible;
+}
+
 .orbit-layout {
-  display: flex;
-  align-items: flex-start;
-  gap: 20px;
+  position: relative;
+  min-height: 520px;
+  height: calc(100vh - 88px);
 }
 
 #canvas-container {
-  flex: 1;
+  position: absolute;
+  inset: 0;
   min-width: 0;
-  height: 520px;
-  background: radial-gradient(circle, #182F85 0%, #071B70 100%);
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  border-radius: 8px;
+  background: radial-gradient(circle at center, #182F85 0%, #0C1F69 48%, #071B70 100%);
+  overflow: hidden;
 }
 
 #canvas-container canvas {
   display: block;
+  touch-action: none;
 }
 
 .side-panel {
-  width: 300px;
-  background-color: var(--deep-blue);
-  padding: 20px;
-  border-radius: 8px;
-  border: 1px solid rgba(56, 189, 248, 0.3);
+  position: absolute;
+  z-index: 1;
+  top: 24px;
+  width: clamp(220px, 24vw, 420px);
+  max-height: calc(100% - 48px);
+  padding: 24px;
+  background-color: rgba(24, 47, 133, 0.94);
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  border-radius: 10px;
+  box-shadow: 0 16px 36px rgba(3, 12, 55, 0.34);
+  overflow: auto;
   overflow-wrap: anywhere;
+}
+
+.filter-panel {
+  left: 24px;
+}
+
+#info-panel {
+  right: 24px;
 }
 
 /* Filter controls use the same panel treatment as the inspector. */
@@ -233,11 +252,12 @@ nav h2 {
   gap: 5px;
 }
 
-.year-range span {
+.year-range label {
   color: rgba(248, 250, 252, 0.72);
   font-size: 11px;
 }
 
+.year-filter,
 .rcs-filter {
   border: 0;
   padding: 0;
@@ -361,4 +381,51 @@ nav h2 {
   color: var(--light-blue);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+/* Stack the panels below the globe when there is no room beside it. */
+@media (max-width: 900px) {
+  nav {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .nav-links {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .nav-links button {
+    font-size: 14px;
+    padding: 8px 12px;
+  }
+
+  .page {
+    padding: 20px;
+  }
+
+  .orbit-layout {
+    display: grid;
+    gap: 16px;
+    height: auto;
+    min-height: 0;
+  }
+
+  #canvas-container {
+    position: relative;
+    height: clamp(300px, 55vh, 520px);
+    grid-row: 1;
+  }
+
+  .side-panel {
+    position: static;
+    width: auto;
+    max-height: none;
+    margin: 0 16px;
+  }
+
+  .dashboard {
+    grid-template-columns: 1fr;
+  }
 }
