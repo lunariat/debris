@@ -116,6 +116,7 @@ let isDragging = false;
 let dragStartX = 0;
 let dragStartY = 0;
 
+// Display the selected catalog record, formatting altitude values in kilometers.
 function setInfoPanel(info) {
   const safeVal = (value) => value === undefined || value === null || value === '' ? 'N/A' : value;
 
@@ -133,6 +134,7 @@ function setInfoPanel(info) {
   document.getElementById('info-rcs').innerText = safeVal(info.rcs);
 }
 
+// Build the globe once and retain its meshes for filtering and picking.
 function initThreeJS(rows = debrisData) {
   const container = document.getElementById('canvas-container');
   if (!container || renderer) return;
@@ -224,6 +226,7 @@ function initThreeJS(rows = debrisData) {
 
     mesh.userData = fullData;
 
+    // Give each small marker a larger invisible target for pointer selection.
     const hit = new THREE.Mesh(hitGeo, new THREE.MeshBasicMaterial({ visible: false }));
     hit.position.copy(mesh.position);
     hit.userData = fullData;
@@ -236,6 +239,7 @@ function initThreeJS(rows = debrisData) {
   raycaster = new THREE.Raycaster();
   mouse = new THREE.Vector2();
 
+  // Pointer capture keeps dragging active if the pointer leaves the canvas.
   renderer.domElement.addEventListener('pointerdown', (e) => {
     isDragging = true;
     dragStartX = e.clientX;
@@ -306,6 +310,7 @@ function setChartDescriptions() {
   });
 }
 
+// Count launch records by year, then accumulate those counts in chronological order.
 function buildCumulativeDebrisSeries(data) {
   const yearCounts = {};
   data.forEach(row => {
@@ -382,6 +387,7 @@ function processDataAndDrawCharts(data) {
       const ap = parseFloat(row.APOGEE); const pe = parseFloat(row.PERIGEE);
       if (!isNaN(ap) && !isNaN(pe) && ap <= 2000 && pe <= 2000) scatterData.push({ x: pe, y: ap });
     });
+    // Sample the scatter plot so dense clusters remain readable.
     const step = Math.max(1, Math.floor(scatterData.length / 500));
     new Chart(document.getElementById('chart4'), {
       type: 'scatter',
@@ -417,6 +423,7 @@ function getRcsSize(row) {
   return ['SMALL', 'MEDIUM', 'LARGE'].includes(normalized) ? normalized : 'UNKNOWN';
 }
 
+// Derive filter options and year bounds from the loaded catalog.
 function setupDebrisFilters(rows) {
   const countrySelect = document.getElementById('country-filter');
   if (!countrySelect) return;
@@ -526,6 +533,7 @@ function matchesDebrisFilters(row) {
   return debrisFilter.rcs.has(getRcsSize(row));
 }
 
+// Change mesh visibility in place so filtering preserves the view and object positions.
 function applyDebrisFilters() {
   if (!Array.isArray(debrisPoints)) return;
 
