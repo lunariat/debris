@@ -1,9 +1,10 @@
 /* ================= PAGE NAVIGATION ================= */
 let debrisData = [];
+let catalogRequest;
 let dataLoaded = false;
 
-// Show a tab before measuring its canvas or initializing its charts.
-function switchPage(pageId) {
+// Use fragments so tabs can be linked and reloaded on a static file server.
+function switchPage(pageId, updateHistory = true) {
   const pages = ['home', 'orbit', 'data', 'about'];
   if (!pages.includes(pageId)) pageId = 'home';
 
@@ -12,23 +13,35 @@ function switchPage(pageId) {
     document.getElementById(`nav-${page}`).classList.toggle('btn-wf-active', page === pageId);
   });
 
-  if (pageId === 'orbit') {
-    if (renderer) {
-      onWindowResize();
-    } else if (debrisData.length) {
-      initThreeJS(debrisData);
-    } else {
-      loadDebrisData(rows => initThreeJS(rows));
-    }
+  const hash = pageId === 'home' ? '' : `#${pageId}`;
+  if (updateHistory && window.location.hash !== hash) {
+    history.pushState(null, '', window.location.pathname + window.location.search + hash);
   }
 
-  if (pageId === 'data' && !dataLoaded) {
+  if (pageId === 'orbit') {
     loadDebrisData(rows => {
+      if (document.getElementById('page-orbit').classList.contains('hidden')) return;
+      if (!renderer) initThreeJS(rows);
+      onWindowResize();
+    });
+  }
+
+  if (pageId === 'data') {
+    loadDebrisData(rows => {
+      if (dataLoaded || document.getElementById('page-data').classList.contains('hidden')) return;
       processDataAndDrawCharts(rows);
       dataLoaded = true;
     });
   }
 }
+
+function routeFromLocation() {
+  switchPage(window.location.hash.slice(1) || 'home', false);
+}
+
+window.addEventListener('DOMContentLoaded', routeFromLocation);
+window.addEventListener('popstate', routeFromLocation);
+window.addEventListener('hashchange', routeFromLocation);
 
 /* ================= DATA NORMALIZATION ================= */
 // Accept alternate catalog headers and keep the original row available.
@@ -49,8 +62,8 @@ function normalizeDebrisRow(row, index = 0) {
     DECAY: safe.DECAY || safe.DECAY_DATE || 'N/A',
     PERIOD: Number.isFinite(period) && period > 0 ? period : (safe.PERIOD || 'N/A'),
     INCLINATION: Number.isFinite(inclination) && inclination > 0 ? inclination : (safe.INCLINATION || 'N/A'),
-    APOGEE: Number.isFinite(apogee) && apogee > 0 ? apogee : 450 + ((index * 37) % 1500),
-    PERIGEE: Number.isFinite(perigee) && perigee > 0 ? perigee : 300 + ((index * 41) % 1200),
+    APOGEE: Number.isFinite(apogee) && apogee > 0 ? apogee : null,
+    PERIGEE: Number.isFinite(perigee) && perigee > 0 ? perigee : null,
     RCS_SIZE: safe.RCS_SIZE || safe.RCS || safe.RCS_CLASS || 'UNKNOWN',
     RAW: safe
   };
@@ -84,28 +97,35 @@ function buildFallbackData() {
   return rows.map((row, index) => normalizeDebrisRow(row, index));
 }
 
-// Share the parsed catalog with the map and the analysis tab.
+// Cache the download and normalization so both tabs use the same catalog.
 function loadDebrisData(callback) {
-  Papa.parse('database1.csv', {
-    download: true,
-    header: true,
-    dynamicTyping: true,
-    skipEmptyLines: true,
-    complete: function(results) {
-      if (results.data && results.data.length > 0) {
-        debrisData = results.data.map((row, index) => normalizeDebrisRow(row, index));
-      } else {
-        console.warn('CSV loaded but contained no rows; using built-in debris data instead.');
-        debrisData = buildFallbackData();
-      }
+  if (!catalogRequest) {
+    catalogRequest = new Promise(resolve => {
+      const useFallback = () => {
+        console.warn('Catalog unavailable; using demo records.');
+        resolve(buildFallbackData());
+      };
 
-      if (typeof callback === 'function') callback(debrisData);
-    },
-    error: function(err) {
-      console.warn('CSV not accessible from file://, using built-in debris data instead.', err);
-      debrisData = buildFallbackData();
-      if (typeof callback === 'function') callback(debrisData);
-    }
+      Papa.parse('database1.csv', {
+        download: true,
+        header: true,
+        dynamicTyping: true,
+        skipEmptyLines: true,
+        complete(results) {
+          if (results.data?.length) {
+            resolve(results.data.map(normalizeDebrisRow));
+          } else {
+            useFallback();
+          }
+        },
+        error: useFallback
+      });
+    });
+  }
+
+  catalogRequest.then(rows => {
+    debrisData = rows;
+    callback(rows);
   });
 }
 
@@ -164,8 +184,8 @@ function initThreeJS(rows = debrisData) {
 
   const renderedRows = data.slice(0, 35936);
   renderedRows.forEach((row, index) => {
-    const apogee = parseFloat(row.APOGEE) || 500;
-    const perigee = parseFloat(row.PERIGEE) || 300;
+    const apogee = row.APOGEE ?? 500;
+    const perigee = row.PERIGEE ?? 300;
 
     // Map real orbital altitudes onto a stable visualization range.
     // Using the mean altitude keeps each debris point near Earth and prevents
@@ -209,7 +229,7 @@ function initThreeJS(rows = debrisData) {
     );
 
     const fullData = {
-      intldes: row.INTLDES || row.INTLDES || `199${index + 1}-0${index + 1}A`,
+      intldes: row.INTLDES || `199${index + 1}-0${index + 1}A`,
       norad: row.NORAD_CAT_ID || row.NORAD || 20000 + index,
       type: row.OBJECT_TYPE || row.TYPE || 'DEBRIS',
       name: row.SATNAME || row.NAME || `FRAGMENT ${index + 1}`,
@@ -219,8 +239,8 @@ function initThreeJS(rows = debrisData) {
       period: row.PERIOD || 'N/A',
       inclination: row.INCLINATION || 'N/A',
       rcs: row.RCS_SIZE || 'UNKNOWN',
-      apogee: apogee,
-      perigee: perigee,
+      apogee: row.APOGEE,
+      perigee: row.PERIGEE,
       raw: row
     };
 
@@ -266,14 +286,10 @@ function initThreeJS(rows = debrisData) {
     mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
     mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
     raycaster.setFromCamera(mouse, camera);
-    const intersects = raycaster.intersectObjects(debrisPoints.flatMap(d => [d.hit, d.mesh]), false);
-
-    if (intersects.length > 0) {
-      const owner = debrisPoints.find(d => d.mesh === intersects[0].object || d.hit === intersects[0].object);
-      if (owner) {
-        setInfoPanel(owner.data);
-      }
-    }
+    // Three.js raycasts invisible meshes too, so restrict picking to visible points.
+    const targets = debrisPoints.filter(point => point.mesh.visible).map(point => point.hit);
+    const [intersection] = raycaster.intersectObjects(targets, false);
+    if (intersection) setInfoPanel(intersection.object.userData);
   });
 
   window.addEventListener('resize', onWindowResize);
@@ -283,13 +299,14 @@ function initThreeJS(rows = debrisData) {
 
 function animate() {
   requestAnimationFrame(animate);
-  if (sphereGroup) sphereGroup.rotation.y += 0.002;
-  if (renderer) renderer.render(scene, camera);
+  if (document.getElementById('page-orbit').classList.contains('hidden')) return;
+  if (!isDragging) sphereGroup.rotation.y += 0.002;
+  renderer.render(scene, camera);
 }
 
 function onWindowResize() {
   const container = document.getElementById('canvas-container');
-  if (!container || !renderer) return;
+  if (!container || !renderer || !container.clientWidth || !container.clientHeight) return;
   camera.aspect = container.clientWidth / container.clientHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(container.clientWidth, container.clientHeight);
@@ -299,7 +316,7 @@ function onWindowResize() {
 function setChartDescriptions() {
   const descriptions = {
     chart1: 'This chart shows which countries or entities contribute the most tracked debris, helping explain where much of the orbital material originates from.',
-    chart2: 'This cumulative line shows the total debris count growing over time. A steadily rising slope suggests the debris population keeps accumulating, not just fluctuating year to year.',
+    chart2: 'This line adds up debris records by launch year, including debris that has since decayed.',
     chart3: 'This breakdown highlights the size of debris objects. Smaller fragments are usually far more numerous, while larger objects are less common but more dangerous in a collision.',
     chart4: 'This altitude scatter plot shows where debris tends to cluster in low Earth orbit, helping visualize the density of objects at different orbital heights.'
   };
@@ -469,25 +486,25 @@ function setupDebrisFilters(rows) {
       applyDebrisFilters();
     });
 
+    // Keep edits inside the catalog bounds and move the opposite endpoint if needed.
+    const readYear = (input, fallback) => {
+      if (!/^\d{4}$/.test(input.value.trim())) return fallback;
+      return Math.max(filterBounds.minYear, Math.min(filterBounds.maxYear, Number(input.value)));
+    };
+
     minInput.addEventListener('change', () => {
-      const value = Number(minInput.value);
-      debrisFilter.yearMin = Number.isFinite(value) ? Math.max(filterBounds.minYear, value) : filterBounds.minYear;
+      debrisFilter.yearMin = readYear(minInput, filterBounds.minYear);
+      debrisFilter.yearMax = Math.max(debrisFilter.yearMin, debrisFilter.yearMax);
       minInput.value = debrisFilter.yearMin;
-      if (debrisFilter.yearMin > debrisFilter.yearMax) {
-        debrisFilter.yearMax = debrisFilter.yearMin;
-        maxInput.value = debrisFilter.yearMax;
-      }
+      maxInput.value = debrisFilter.yearMax;
       applyDebrisFilters();
     });
 
     maxInput.addEventListener('change', () => {
-      const value = Number(maxInput.value);
-      debrisFilter.yearMax = Number.isFinite(value) ? Math.min(filterBounds.maxYear, value) : filterBounds.maxYear;
+      debrisFilter.yearMax = readYear(maxInput, filterBounds.maxYear);
+      debrisFilter.yearMin = Math.min(debrisFilter.yearMin, debrisFilter.yearMax);
+      minInput.value = debrisFilter.yearMin;
       maxInput.value = debrisFilter.yearMax;
-      if (debrisFilter.yearMax < debrisFilter.yearMin) {
-        debrisFilter.yearMin = debrisFilter.yearMax;
-        minInput.value = debrisFilter.yearMin;
-      }
       applyDebrisFilters();
     });
 
@@ -535,14 +552,7 @@ function matchesDebrisFilters(row) {
 
 // Change mesh visibility in place so filtering preserves the view and object positions.
 function applyDebrisFilters() {
-  if (!Array.isArray(debrisPoints)) return;
-
   let sphereVisible = 0;
-  let matchingTotal = 0;
-
-  if (debrisData.length) {
-    matchingTotal = debrisData.filter(matchesDebrisFilters).length;
-  }
 
   debrisPoints.forEach(point => {
     const visible = matchesDebrisFilters(point.data.raw);
