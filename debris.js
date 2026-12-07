@@ -313,20 +313,6 @@ function onWindowResize() {
 }
 
 /* ================= LIVE DATA CHARTS ================= */
-function setChartDescriptions() {
-  const descriptions = {
-    chart1: 'Each slice shows a country or entity’s share of the catalog. The six largest shares are shown individually, and all remaining records are grouped under Other.',
-    chart2: 'This line adds up debris records by launch year, including debris that has since decayed.',
-    chart3: 'This breakdown highlights the size of debris objects. Smaller fragments are usually far more numerous, while larger objects are less common but more dangerous in a collision.',
-    chart4: 'This altitude scatter plot shows where debris tends to cluster in low Earth orbit, helping visualize the density of objects at different orbital heights.'
-  };
-
-  Object.entries(descriptions).forEach(([chartId, text]) => {
-    const el = document.getElementById(`${chartId}-desc`);
-    if (el) el.textContent = text;
-  });
-}
-
 // Count launch records by year, then accumulate those counts in chronological order.
 function buildCumulativeDebrisSeries(data) {
   const yearCounts = {};
@@ -478,7 +464,6 @@ function processDataAndDrawCharts(data) {
       },
       options: { ...optionsBase, plugins: { title: { display: true, text: 'LEO Altitudes', color: '#F8FAFC' } } }
     });
-    setChartDescriptions();
   } catch (e) {
     console.error("Error rendering charts: ", e);
   }

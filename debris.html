@@ -120,20 +120,28 @@
       <!-- Each chart fills a fixed-height canvas wrapper and has a text explanation. -->
       <div class="dashboard">
         <div class="chart-card">
-          <div class="chart-wrapper"><canvas id="chart1"></canvas></div>
-          <p id="chart1-desc" class="chart-description"></p>
+          <div class="chart-wrapper"><canvas id="chart1" role="img" aria-label="Share of debris records by origin" aria-describedby="chart1-desc"></canvas></div>
+          <p id="chart1-desc" class="chart-description">
+            Each slice shows the share of cataloged debris assigned to an originating country or entity. The legend uses the catalog’s entity codes and lists the six largest shares individually. The remaining entities are grouped under Other, so the percentages reflect the entire catalog.
+          </p>
         </div>
         <div class="chart-card">
-          <div class="chart-wrapper"><canvas id="chart2"></canvas></div>
-          <p id="chart2-desc" class="chart-description"></p>
+          <div class="chart-wrapper"><canvas id="chart2" role="img" aria-label="Cumulative debris records by launch year" aria-describedby="chart2-desc"></canvas></div>
+          <p id="chart2-desc" class="chart-description">
+            Each point adds the debris records associated with that launch year to the running total. Steeper sections show launch years with more cataloged debris. The launch year can precede the breakup that created a fragment, and the total includes objects that have since decayed.
+          </p>
         </div>
         <div class="chart-card">
-          <div class="chart-wrapper"><canvas id="chart3"></canvas></div>
-          <p id="chart3-desc" class="chart-description"></p>
+          <div class="chart-wrapper"><canvas id="chart3" role="img" aria-label="Radar cross section size breakdown" aria-describedby="chart3-desc"></canvas></div>
+          <p id="chart3-desc" class="chart-description">
+            Radar cross section (RCS) describes how strongly an object reflects radar signals. Physical size, shape, and orientation can all affect that return. The Small, Medium, and Large bars show reported classifications. The unreported bar shows how many records lack a classification, which limits what the chart can tell us about the debris population.
+          </p>
         </div>
         <div class="chart-card">
-          <div class="chart-wrapper"><canvas id="chart4"></canvas></div>
-          <p id="chart4-desc" class="chart-description"></p>
+          <div class="chart-wrapper"><canvas id="chart4" role="img" aria-label="Sampled low Earth orbit debris altitudes" aria-describedby="chart4-desc"></canvas></div>
+          <p id="chart4-desc" class="chart-description">
+            Each dot is a sampled record with a reported perigee and apogee, the lowest and highest altitudes of its orbit. Records with similar perigee and apogee values have nearly circular orbits. A larger gap between the two altitudes indicates a more elongated orbit.
+          </p>
         </div>
       </div>
 
