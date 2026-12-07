@@ -315,7 +315,7 @@ function onWindowResize() {
 /* ================= LIVE DATA CHARTS ================= */
 function setChartDescriptions() {
   const descriptions = {
-    chart1: 'This chart shows which countries or entities contribute the most tracked debris, helping explain where much of the orbital material originates from.',
+    chart1: 'Each slice shows a country or entity’s share of the catalog. The six largest shares are shown individually, and all remaining records are grouped under Other.',
     chart2: 'This line adds up debris records by launch year, including debris that has since decayed.',
     chart3: 'This breakdown highlights the size of debris objects. Smaller fragments are usually far more numerous, while larger objects are less common but more dangerous in a collision.',
     chart4: 'This altitude scatter plot shows where debris tends to cluster in low Earth orbit, helping visualize the density of objects at different orbital heights.'
@@ -345,6 +345,57 @@ function buildCumulativeDebrisSeries(data) {
   });
 }
 
+// Group the smaller contributors into one slice so the percentages cover the full catalog.
+function drawOriginShareChart(data) {
+  const countryCounts = new Map();
+  data.forEach(row => {
+    const country = String(row.COUNTRY ?? '').trim() || 'Unknown';
+    countryCounts.set(country, (countryCounts.get(country) ?? 0) + 1);
+  });
+
+  const sortedCountries = [...countryCounts].sort((a, b) => b[1] - a[1]);
+  const slices = sortedCountries.slice(0, 6);
+  const otherCount = sortedCountries.slice(6).reduce((sum, [, count]) => sum + count, 0);
+  if (otherCount) slices.push(['Other', otherCount]);
+
+  const formatShare = new Intl.NumberFormat(undefined, {
+    style: 'percent',
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1
+  });
+  new Chart(document.getElementById('chart1'), {
+    type: 'pie',
+    data: {
+      labels: slices.map(([country, count]) => `${country} ${formatShare.format(count / data.length)}`),
+      datasets: [{
+        label: 'Catalog records',
+        data: slices.map(([, count]) => count),
+        backgroundColor: ['#38BDF8', '#F59E0B', '#A78BFA', '#34D399', '#FB7185', '#FDE68A', '#CBD5E1'],
+        borderColor: '#101F5D',
+        borderWidth: 1
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        title: { display: true, text: 'Share of Debris Records by Origin', color: '#F8FAFC' },
+        // Keep the pie proportional to the full catalog when readers use the key.
+        legend: {
+          position: 'bottom',
+          onClick: null,
+          labels: { boxWidth: 12, boxHeight: 12 }
+        },
+        tooltip: {
+          callbacks: {
+            label: ({ label, formattedValue }) => `${label} (${formattedValue} records)`
+          }
+        }
+      }
+    }
+  });
+}
+
 function processDataAndDrawCharts(data) {
   Chart.defaults.color = '#F8FAFC';
   Chart.defaults.font.family = "'Inter', sans-serif";
@@ -356,14 +407,7 @@ function processDataAndDrawCharts(data) {
   };
 
   try {
-    const countryCounts = {};
-    data.forEach(row => { if (row.COUNTRY) countryCounts[row.COUNTRY] = (countryCounts[row.COUNTRY] || 0) + 1; });
-    const sortedCountries = Object.entries(countryCounts).sort((a, b) => b[1] - a[1]).slice(0, 10);
-    new Chart(document.getElementById('chart1'), {
-      type: 'bar',
-      data: { labels: sortedCountries.map(item => item[0]), datasets: [{ label: 'Catalog records', data: sortedCountries.map(item => item[1]), backgroundColor: '#38BDF8' }] },
-      options: { ...optionsBase, indexAxis: 'y', plugins: { title: { display: true, text: 'Top 10 Originating Entities', color: '#F8FAFC' } } }
-    });
+    drawOriginShareChart(data);
 
     const cumulativeSeries = buildCumulativeDebrisSeries(data);
     new Chart(document.getElementById('chart2'), {
