@@ -396,13 +396,16 @@ function processDataAndDrawCharts(data) {
     drawOriginShareChart(data);
 
     const cumulativeSeries = buildCumulativeDebrisSeries(data);
+    // Trim the displayed years only after computing the running total.
+    const firstVisibleYear = cumulativeSeries.findIndex(item => item.year >= 1970);
+    const visibleSeries = cumulativeSeries.slice(Math.max(0, firstVisibleYear));
     new Chart(document.getElementById('chart2'), {
       type: 'line',
       data: {
-        labels: cumulativeSeries.map(item => item.year),
+        labels: visibleSeries.map(item => item.year),
         datasets: [{
           label: 'Cumulative catalog records',
-          data: cumulativeSeries.map(item => item.total),
+          data: visibleSeries.map(item => item.total),
           borderColor: '#F59E0B',
           backgroundColor: 'rgba(245, 158, 11, 0.2)',
           fill: true,
@@ -413,17 +416,21 @@ function processDataAndDrawCharts(data) {
         ...optionsBase,
         scales: {
           ...optionsBase.scales,
+          x: {
+            ...optionsBase.scales.x,
+            ticks: { maxTicksLimit: 7, maxRotation: 0 }
+          },
           y: {
             ...optionsBase.scales.y,
             beginAtZero: false,
             suggestedMin: 0,
-            suggestedMax: Math.max(...cumulativeSeries.map(item => item.total)) * 1.1,
+            suggestedMax: (cumulativeSeries.at(-1)?.total ?? 0) * 1.1,
             ticks: {
               callback: (value) => Number(value).toLocaleString()
             }
           }
         },
-        plugins: { title: { display: true, text: 'Total Debris by Launch Year (Cumulative)', color: '#F8FAFC' } }
+        plugins: { title: { display: true, text: 'Cumulative Debris by Launch Year', color: '#F8FAFC' } }
       }
     });
 
@@ -446,9 +453,12 @@ function processDataAndDrawCharts(data) {
     });
 
     const scatterData = [];
-    data.forEach(row => {
-      const ap = parseFloat(row.APOGEE); const pe = parseFloat(row.PERIGEE);
-      if (!isNaN(ap) && !isNaN(pe) && ap <= 2000 && pe <= 2000) scatterData.push({ x: pe, y: ap });
+    const maxPerigee = 1300;
+    const maxApogee = 2000;
+    data.forEach(({ APOGEE: apogee, PERIGEE: perigee }) => {
+      if (apogee !== null && perigee !== null && apogee <= maxApogee && perigee <= maxPerigee) {
+        scatterData.push({ x: perigee, y: apogee });
+      }
     });
     // Sample the scatter plot so dense clusters remain readable.
     const step = Math.max(1, Math.floor(scatterData.length / 500));
@@ -462,7 +472,25 @@ function processDataAndDrawCharts(data) {
           pointRadius: 2
         }]
       },
-      options: { ...optionsBase, plugins: { title: { display: true, text: 'LEO Altitudes', color: '#F8FAFC' } } }
+      options: {
+        ...optionsBase,
+        scales: {
+          x: {
+            ...optionsBase.scales.x,
+            min: 0,
+            max: maxPerigee,
+            title: { display: true, text: 'Perigee (km)' },
+            ticks: { maxTicksLimit: 7, maxRotation: 0 }
+          },
+          y: {
+            ...optionsBase.scales.y,
+            min: 0,
+            max: maxApogee,
+            title: { display: true, text: 'Apogee (km)' }
+          }
+        },
+        plugins: { title: { display: true, text: 'LEO Altitudes', color: '#F8FAFC' } }
+      }
     });
   } catch (e) {
     console.error("Error rendering charts: ", e);
