@@ -352,7 +352,6 @@ function processDataAndDrawCharts(data) {
   const optionsBase = {
     responsive: true,
     maintainAspectRatio: false,
-    plugins: { legend: { display: false } },
     scales: { x: { grid: { color: 'rgba(56, 189, 248, 0.1)' } }, y: { grid: { color: 'rgba(56, 189, 248, 0.1)' } } }
   };
 
@@ -362,14 +361,24 @@ function processDataAndDrawCharts(data) {
     const sortedCountries = Object.entries(countryCounts).sort((a, b) => b[1] - a[1]).slice(0, 10);
     new Chart(document.getElementById('chart1'), {
       type: 'bar',
-      data: { labels: sortedCountries.map(item => item[0]), datasets: [{ data: sortedCountries.map(item => item[1]), backgroundColor: '#38BDF8' }] },
+      data: { labels: sortedCountries.map(item => item[0]), datasets: [{ label: 'Catalog records', data: sortedCountries.map(item => item[1]), backgroundColor: '#38BDF8' }] },
       options: { ...optionsBase, indexAxis: 'y', plugins: { title: { display: true, text: 'Top 10 Originating Entities', color: '#F8FAFC' } } }
     });
 
     const cumulativeSeries = buildCumulativeDebrisSeries(data);
     new Chart(document.getElementById('chart2'), {
       type: 'line',
-      data: { labels: cumulativeSeries.map(item => item.year), datasets: [{ data: cumulativeSeries.map(item => item.total), borderColor: '#F59E0B', backgroundColor: 'rgba(245, 158, 11, 0.2)', fill: true, tension: 0.2 }] },
+      data: {
+        labels: cumulativeSeries.map(item => item.year),
+        datasets: [{
+          label: 'Cumulative catalog records',
+          data: cumulativeSeries.map(item => item.total),
+          borderColor: '#F59E0B',
+          backgroundColor: 'rgba(245, 158, 11, 0.2)',
+          fill: true,
+          tension: 0.2
+        }]
+      },
       options: {
         ...optionsBase,
         scales: {
@@ -388,14 +397,21 @@ function processDataAndDrawCharts(data) {
       }
     });
 
-    const rcsCounts = { 'MEDIUM': 0, 'SMALL': 0, 'LARGE': 0, 'UNKNOWN': 0 };
+    // Use the same size categories as the orbit filters, including unreported sizes.
+    const rcsCounts = { MEDIUM: 0, SMALL: 0, LARGE: 0, UNKNOWN: 0 };
     data.forEach(row => {
-      const rcs = row.RCS_SIZE ? String(row.RCS_SIZE).toUpperCase() : 'UNKNOWN';
-      if (rcsCounts[rcs] !== undefined) rcsCounts[rcs]++; else rcsCounts['UNKNOWN']++;
+      rcsCounts[getRcsSize(row)]++;
     });
     new Chart(document.getElementById('chart3'), {
       type: 'bar',
-      data: { labels: Object.keys(rcsCounts), datasets: [{ data: Object.values(rcsCounts), backgroundColor: ['#38BDF8', '#F59E0B', '#F8FAFC', '#9DA9DF'] }] },
+      data: {
+        labels: ['Medium', 'Small', 'Large', 'Size unreported'],
+        datasets: [{
+          label: 'Catalog records',
+          data: Object.values(rcsCounts),
+          backgroundColor: ['#38BDF8', '#F59E0B', '#F8FAFC', '#9DA9DF']
+        }]
+      },
       options: { ...optionsBase, plugins: { title: { display: true, text: 'RCS Size Breakdown', color: '#F8FAFC' } } }
     });
 
@@ -408,7 +424,14 @@ function processDataAndDrawCharts(data) {
     const step = Math.max(1, Math.floor(scatterData.length / 500));
     new Chart(document.getElementById('chart4'), {
       type: 'scatter',
-      data: { datasets: [{ data: scatterData.filter((_, i) => i % step === 0), backgroundColor: '#38BDF8', pointRadius: 2 }] },
+      data: {
+        datasets: [{
+          label: 'Sampled debris records',
+          data: scatterData.filter((_, i) => i % step === 0),
+          backgroundColor: '#38BDF8',
+          pointRadius: 2
+        }]
+      },
       options: { ...optionsBase, plugins: { title: { display: true, text: 'LEO Altitudes', color: '#F8FAFC' } } }
     });
     setChartDescriptions();
