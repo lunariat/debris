@@ -168,16 +168,30 @@
         <p>The consequences of space debris can affect everyone, including people who rarely think about what happens in orbit.</p>
         <p>Our mission is to raise public awareness of the growing dangers surrounding Earth's orbit, demonstrate the importance of tracking space debris, and encourage a safer and more sustainable future for space exploration.</p>
 
-        <h2>Data Sources and Technologies</h2>
+        <h2>Citations and Style Guide</h2>
         <ul>
           <li><a href="https://www.space-track.org/" target="_blank" rel="noopener noreferrer">Space-Track.org</a> provides orbital object data.</li>
           <li><a href="https://threejs.org/" target="_blank" rel="noopener noreferrer">Three.js</a> powers our interactive 3D orbital map.</li>
           <li><a href="https://www.chartjs.org/docs/" target="_blank" rel="noopener noreferrer">Chart.js</a> displays data through charts and visualizations.</li>
+          <li>Our <a href="style-guide.pdf" target="_blank" rel="noopener noreferrer">Style Guide</a> explains the colors, fonts, and layouts we chose for the site.</li>
         </ul>
 
         <h2>Meet the Team</h2>
         <p>We are Matthew Coletta and Daniel Lu.</p>
         <p>The Orbital Debris Tracker was developed as part of our Digital and Data Studies Capstone project at Binghamton University. Our project combines website development, data analysis, and data visualization to address a real-world problem.</p>
+
+        <h2>Developer Log</h2>
+        <ul class="dev-log">
+          <li><strong>Oct 4–5, 2026</strong> - We reviewed similar sites and sketched the Orbit Map with the globe between the controls and the debris inspector.</li>
+          <li><strong>Oct 14–17, 2026</strong> - We built the first working prototype. Visitors could switch tabs, rotate the globe, and click a sample marker to see its details.</li>
+          <li><strong>Oct 24–26, 2026</strong> - We imported the Space-Track catalog and checked for missing values. We also reviewed accessibility and chose a navy background with light blue controls.</li>
+          <li><strong>Nov 1, 2026</strong> - We connected the globe to the catalog. Selecting a marker now showed the object’s name, launch date, and orbital details in the inspector.</li>
+          <li><strong>Nov 7–14, 2026</strong> - We added four charts to compare debris by origin, launch year, radar cross section, and orbital altitude.</li>
+          <li><strong>Nov 25–29, 2026</strong> - We improved chart contrast and added filters for country, launch year, and size. On smaller screens, we moved the panels below the globe to keep it visible.</li>
+          <li><strong>Dec 6, 2026</strong> - Hidden markers could still respond to clicks. We limited selection to visible objects, fixed direct links to each tab, and published the site on GitHub Pages.</li>
+          <li><strong>Dec 7, 2026</strong> - We fixed missing chart labels and switched to a pie chart to show each origin’s share of the catalog. We also expanded the captions and narrowed the charts for our poster.</li>
+          <li><strong>Dec 17, 2026</strong> - We added the style guide to our citations and collected the main website changes in this log.</li>
+        </ul>
       </div>
     </section>
   </main>

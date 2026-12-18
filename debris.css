@@ -385,6 +385,10 @@ nav h2 {
   line-height: 1.8;
 }
 
+.dev-log li + li {
+  margin-top: 10px;
+}
+
 .about-simple a {
   color: var(--light-blue);
   text-decoration: underline;

@@ -28,7 +28,7 @@ jobs:
       - name: Prepare static site
         run: |
           mkdir -p _site
-          cp debris.html debris.css debris.js database1.csv space.png _site/
+          cp debris.html debris.css debris.js database1.csv space.png style-guide.pdf _site/
           cp _site/debris.html _site/index.html
 
       - name: Upload GitHub Pages artifact
